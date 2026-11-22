@@ -1,0 +1,14 @@
+{
+  "final_model": "Logistic Regression (đã tối ưu)",
+  "best_params": {
+    "C": 5.0
+  },
+  "label_mode": "A",
+  "n_total": 160843,
+  "n_offensive": 35130,
+  "n_train": 128674,
+  "n_test": 32169,
+  "kmeans_k": 3,
+  "kmeans_ari": -0.006095374228260904,
+  "sklearn_version": "1.9.1"
+}

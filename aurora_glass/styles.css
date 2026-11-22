@@ -1,0 +1,1063 @@
+/* ==========================================================================
+   AURORA GLASS — BRIGHT MINIMALIST 3D STUDIO STYLESHEET
+   ========================================================================== */
+:root {
+  --ivory: #FCFBF8;
+  --ivory-warm: #F5F2EB;
+  --ink: #161513;
+  --ink-soft: #57534E;
+  --ink-faint: #8C867E;
+  --cyan: #22D3EE;
+  --aqua: #2DD4BF;
+  --lavender: #C084FC;
+  --pink: #F472B6;
+  --coral: #FB7185;
+  --glass-bg: rgba(255, 255, 255, 0.54);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --shadow-soft: 0 28px 64px -28px rgba(22, 21, 19, 0.14);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 82% 14%, rgba(34, 211, 238, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 65% 32%, rgba(192, 132, 252, 0.09) 0%, transparent 44%),
+    radial-gradient(circle at 20% 78%, rgba(251, 113, 133, 0.08) 0%, transparent 45%),
+    linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 45%, #F6F3EC 100%);
+}
+
+/* Fixed WebGL 3D Canvas Layer */
+#aurora-webgl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Soft Ambient Cursor Glow */
+.cursor-aura {
+  position: fixed;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.12) 0%,
+    rgba(192, 132, 252, 0.09) 40%,
+    rgba(251, 113, 133, 0.04) 70%,
+    transparent 75%
+  );
+  filter: blur(28px);
+  transition: opacity 0.4s ease;
+}
+
+/* Minimal Editorial Navigation */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.35rem clamp(1.5rem, 5vw, 4.5rem);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(252, 251, 248, 0.58);
+  border-bottom: 1px solid rgba(22, 21, 19, 0.05);
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--ink);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-orb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--lavender), var(--coral));
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.55);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+}
+
+.nav-links a {
+  position: relative;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.25s ease;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--cyan), var(--lavender), var(--coral));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-links a:hover {
+  color: var(--ink);
+}
+
+.nav-links a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.nav-cta {
+  padding: 0.58rem 1.2rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FFFFFF !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.nav-cta::after {
+  display: none !important;
+}
+
+.nav-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -10px rgba(22, 21, 19, 0.45);
+}
+
+/* Main Content Layer above WebGL */
+main {
+  position: relative;
+  z-index: 2;
+}
+
+.section {
+  padding: clamp(5.5rem, 11vh, 8.5rem) clamp(1.5rem, 5vw, 4.5rem);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 0.32rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 18px -10px rgba(22, 21, 19, 0.12);
+  backdrop-filter: blur(10px);
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--coral));
+}
+
+/* --------------------------------------------------------------------------
+   1. HERO SECTION (FULL-SCREEN IMMERSIVE)
+   -------------------------------------------------------------------------- */
+.hero-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 7.5rem;
+  padding-bottom: 4.5rem;
+}
+
+.hero-inner {
+  max-width: 650px;
+}
+
+.hero-title {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(2.5rem, 4.6vw, 3.9rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  margin: 1.4rem 0 1.25rem 0;
+  color: var(--ink);
+}
+
+.hero-title .iridescent-text {
+  background: linear-gradient(110deg, #0284C7 0%, #6366F1 55%, #EC4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes iridesce {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.hero-desc {
+  font-size: clamp(1.02rem, 1.35vw, 1.18rem);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 490px;
+  margin: 0 0 2.2rem 0;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.85rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px -14px rgba(22, 21, 19, 0.48);
+}
+
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  box-shadow: 0 10px 28px -16px rgba(22, 21, 19, 0.22);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn-glass:hover {
+  transform: translateY(-3px);
+  border-color: rgba(192, 132, 252, 0.65);
+  box-shadow: 0 18px 34px -16px rgba(192, 132, 252, 0.35);
+}
+
+.scroll-cue {
+  margin-top: 4.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+.scroll-line {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ink-faint), transparent);
+}
+
+/* --------------------------------------------------------------------------
+   2. ABOUT SECTION
+   -------------------------------------------------------------------------- */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.section-heading {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 1rem 0 1.15rem 0;
+}
+
+.section-copy {
+  font-size: 1.04rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  margin: 0 0 1.4rem 0;
+}
+
+.glass-panel {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 2.3rem;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.45), rgba(192, 132, 252, 0.3), rgba(251, 113, 133, 0.45));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.stat-item {
+  padding: 1.25rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.stat-num {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(120deg, var(--ink), #6366F1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  margin-top: 0.35rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. SERVICES SECTION (HOLOGRAPHIC GLASS CARDS)
+   -------------------------------------------------------------------------- */
+.section-header-split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+}
+
+.service-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 24px;
+  padding: 2.1rem 1.9rem;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  overflow: hidden;
+}
+
+.service-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -40%;
+  width: 180%;
+  height: 180%;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(34, 211, 238, 0.16),
+    rgba(192, 132, 252, 0.10) 28%,
+    rgba(251, 113, 133, 0.06) 45%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.service-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 34px 64px -26px rgba(22, 21, 19, 0.20);
+}
+
+.service-card:hover::after {
+  opacity: 1;
+}
+
+.service-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  margin-bottom: 1.6rem;
+  display: block;
+}
+
+.service-title {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0 0 0.8rem 0;
+  color: var(--ink);
+}
+
+.service-desc {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0 0 1.6rem 0;
+}
+
+.service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(22, 21, 19, 0.08);
+  color: var(--ink-soft);
+}
+
+/* --------------------------------------------------------------------------
+   4. PORTFOLIO GALLERY
+   -------------------------------------------------------------------------- */
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.8rem;
+}
+
+.project-card {
+  position: relative;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  cursor: pointer;
+}
+
+.project-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 36px 70px -28px rgba(22, 21, 19, 0.22);
+}
+
+.project-artwork {
+  position: relative;
+  height: 270px;
+  overflow: hidden;
+  background: #F4F1EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-ribbon {
+  width: 78%;
+  height: 62%;
+  border-radius: 999px;
+  filter: blur(0.4px);
+  transform: rotate(-14deg) scale(1);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+  box-shadow:
+    inset 0 0 32px rgba(255, 255, 255, 0.75),
+    0 24px 50px -18px rgba(139, 92, 246, 0.35);
+}
+
+.project-card:hover .art-ribbon {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.art-1 {
+  background: linear-gradient(125deg, rgba(34, 211, 238, 0.65), rgba(192, 132, 252, 0.62), rgba(251, 113, 133, 0.58));
+}
+.art-2 {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.65), rgba(56, 189, 248, 0.60), rgba(244, 114, 182, 0.60));
+}
+.art-3 {
+  background: linear-gradient(120deg, rgba(251, 113, 133, 0.68), rgba(192, 132, 252, 0.62), rgba(34, 211, 238, 0.58));
+}
+.art-4 {
+  background: linear-gradient(130deg, rgba(167, 139, 250, 0.65), rgba(45, 212, 191, 0.62), rgba(253, 186, 116, 0.62));
+}
+
+.art-sphere {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.22) 60%, rgba(34, 211, 238, 0.18) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 20px 40px -16px rgba(22, 21, 19, 0.22);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card:hover .art-sphere {
+  transform: translate(18px, -14px) scale(1.08);
+}
+
+.project-body {
+  padding: 1.7rem 1.9rem 1.9rem 1.9rem;
+}
+
+.project-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+  margin-bottom: 0.55rem;
+}
+
+.project-title {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  color: var(--ink);
+}
+
+.project-desc {
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. CONTACT SECTION
+   -------------------------------------------------------------------------- */
+.contact-box {
+  text-align: center;
+  padding: clamp(3rem, 7vw, 5.2rem) clamp(1.5rem, 5vw, 4rem);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-soft);
+}
+
+.contact-title {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 1.1rem auto 1.1rem auto;
+  max-width: 720px;
+}
+
+.contact-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 2rem auto 0 auto;
+  max-width: 580px;
+}
+
+.contact-input {
+  flex: 1 1 280px;
+  padding: 0.95rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 21, 19, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.contact-input:focus {
+  border-color: var(--lavender);
+  box-shadow: 0 0 0 4px rgba(192, 132, 252, 0.18);
+}
+
+.site-footer {
+  padding: 2.2rem clamp(1.5rem, 5vw, 4.5rem) 3rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE & REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .about-grid, .services-grid, .portfolio-grid {
+    grid-template-columns: 1fr;
+  }
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .cursor-aura { display: none; }
+}
+
+
+/* ==========================================================================
+   TWEETGUARD AI INTERACTIVE MODERATION STUDIO COMPONENTS
+   ========================================================================== */
+.glass-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  align-items: center;
+  padding: 1rem 1.4rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 30px -18px rgba(22, 21, 19, 0.16);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.control-group label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.glass-select {
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(22, 21, 19, 0.12);
+  background: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+  cursor: pointer;
+}
+
+.glass-range {
+  accent-color: #161513;
+  cursor: pointer;
+  width: 170px;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1.1rem;
+}
+
+.preset-btn {
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(14px);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 8px 20px -14px rgba(22, 21, 19, 0.16);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.preset-btn:hover {
+  transform: translateY(-4px);
+  border-color: rgba(45, 212, 191, 0.7);
+  color: #0F8A72;
+  box-shadow: 0 18px 30px -16px rgba(15, 138, 114, 0.30);
+}
+
+.live-input-bar {
+  display: flex;
+  gap: 0.85rem;
+  margin-bottom: 1.6rem;
+}
+
+.live-input {
+  flex: 1;
+  padding: 1rem 1.35rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(22, 21, 19, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  font-family: inherit;
+  font-size: 0.98rem;
+  color: var(--ink);
+  outline: none;
+  box-shadow: 0 10px 26px -18px rgba(22, 21, 19, 0.18);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.live-input:focus {
+  border-color: rgba(192, 132, 252, 0.8);
+  box-shadow: 0 0 0 4px rgba(192, 132, 252, 0.16);
+}
+
+.live-results-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.sub-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  padding: 0.18rem 0.65rem;
+  border-left: 2px solid var(--coral);
+  border-right: 2px solid var(--coral);
+  border-radius: 6px;
+  margin-bottom: 0.65rem;
+}
+
+.verdict-title {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  margin: 0.85rem 0 0.45rem 0;
+  color: var(--ink);
+}
+
+.verdict-box.is-off { border-color: rgba(244, 63, 94, 0.45); }
+.verdict-box.is-off .verdict-title { color: #BE123C; }
+.verdict-box.is-safe { border-color: rgba(15, 138, 114, 0.45); }
+.verdict-box.is-safe .verdict-title { color: #0F766E; }
+
+.mono-box {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #0F766E;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(22, 21, 19, 0.06);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  margin: 0;
+}
+
+.token-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.tok-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9px;
+  transition: transform 0.2s ease;
+}
+
+.tok-pill:hover { transform: translateY(-2px); }
+.tok-pill.pos { background: rgba(255, 228, 230, 0.85); color: #9F1239; border: 1px solid #FDA4AF; }
+.tok-pill.neg { background: rgba(204, 251, 241, 0.85); color: #0F766E; border: 1px solid #5EEAD4; }
+.tok-pill.neu { background: rgba(245, 242, 235, 0.85); color: #44403C; border: 1px solid #D6D1C7; }
+
+.gauge-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  margin: 0.3rem auto 0.5rem auto;
+}
+
+.gauge-svg { width: 100%; display: block; }
+#gauge-arc { transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease; }
+
+.gauge-center {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.gauge-percent {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gauge-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+  margin-top: 0.2rem;
+}
+
+.token-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+
+.tbar-row {
+  display: grid;
+  grid-template-columns: 95px 1fr 56px;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+
+.tbar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(22, 21, 19, 0.06);
+  overflow: hidden;
+}
+
+.tbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Batch Moderation */
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+}
+
+.kpi-item { padding: 1.4rem 1.5rem; }
+
+.batch-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.donut-wrap {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  margin: 0.8rem auto;
+}
+
+.donut-svg { width: 100%; height: 100%; }
+#donut-off-arc { transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-pct {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.donut-lbl {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.donut-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.donut-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.table-panel { padding: 1.5rem; }
+
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.filter-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 21, 19, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn.active {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-color: var(--ink);
+}
+
+.table-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(22, 21, 19, 0.08);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.glass-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.glass-table th {
+  position: sticky;
+  top: 0;
+  background: rgba(250, 248, 244, 0.96);
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  border-bottom: 1px solid rgba(22, 21, 19, 0.08);
+}
+
+.glass-table td {
+  padding: 0.72rem 1rem;
+  border-bottom: 1px solid rgba(22, 21, 19, 0.05);
+  vertical-align: middle;
+}
+
+.badge-tbl {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.badge-tbl.off { background: #FFE4E6; color: #BE123C; }
+.badge-tbl.safe { background: #CCFBF1; color: #0F766E; }
+
+@media (max-width: 960px) {
+  .preset-row, .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .live-results-grid, .batch-layout { grid-template-columns: 1fr; }
+  .live-input-bar { flex-direction: column; }
+}

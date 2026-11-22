@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TweetGuard AI — Kiểm duyệt nội dung phản cảm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+</head>
+<body>
+  <!-- Real-time 3D WebGL Aurora Glass Canvas -->
+  <canvas id="aurora-webgl" aria-hidden="true"></canvas>
+  <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
+
+  <!-- Minimal Editorial Navigation -->
+  <header class="site-nav">
+    <a href="#hero" class="nav-brand">
+      <span class="brand-orb"></span>
+      <span>TweetGuard AI</span>
+    </a>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="section hero-section">
+      <div class="hero-inner">
+        <h1 class="hero-title reveal-hero">
+          Kiểm duyệt nội dung<br />
+          <span class="iridescent-text">phản cảm bởi AI</span>
+        </h1>
+        <p class="hero-desc reveal-hero">
+          Phát hiện tweet có nội dung phản cảm trên Twitter theo thời gian thực hoặc hàng loạt, kết hợp chuẩn hóa ngôn ngữ mạng và giải thích trọng số từng từ khóa.
+        </p>
+        <div class="hero-actions reveal-hero">
+          <a href="#live" class="btn-primary">Bắt đầu kiểm duyệt →</a>
+          <a href="#batch" class="btn-glass">Kiểm duyệt hàng loạt</a>
+        </div>
+        <div class="scroll-cue reveal-hero">
+          <span class="scroll-line"></span>
+          <span>CUỘN XUỐNG ĐỂ SỬ DỤNG HỆ THỐNG</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LIVE MODERATION SECTION -->
+    <section id="live" class="section">
+      <div class="section-header-split reveal-section">
+        <div>
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>01 / Kiểm duyệt thời gian thực</span>
+          </span>
+          <h2 class="section-heading">Phân tích tức thì từng đoạn tweet.</h2>
+        </div>
+
+        <!-- Model & Threshold Controls -->
+        <div class="glass-controls">
+          <div class="control-group">
+            <label for="model-select">Mô hình phân loại</label>
+            <select id="model-select" class="glass-select">
+              <option value="Logistic Regression">Logistic Regression</option>
+              <option value="Random Forest">Random Forest</option>
+              <option value="VADER">VADER</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="threshold-slider">Ngưỡng quyết định: <strong id="threshold-val">0.50</strong></label>
+            <input id="threshold-slider" type="range" min="0.10" max="0.90" step="0.05" value="0.50" class="glass-range" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Buttons -->
+      <div class="preset-row reveal-section">
+        <button class="preset-btn" data-text="@airline_support tbh ur service is pathetic and trash :( worst experience ever!! http://t.co/help">😡 Phản cảm</button>
+        <button class="preset-btn" data-text="Just finished my applied data science project! Everything runs smoothly <3 :-)">💖 Tích cực</button>
+        <button class="preset-btn" data-text="Oh great, another app crash right before my deadline. Brilliant job guys!">🎭 Châm biếm</button>
+        <button class="preset-btn" data-text="Reminder: The final project submission deadline is Friday at 11:59 PM. Good luck everyone!">📢 Trung lập</button>
+      </div>
+
+      <!-- Input Form -->
+      <form id="live-form" class="live-input-bar reveal-section">
+        <input
+          id="tweet-input"
+          type="text"
+          class="live-input"
+          value="@airline_support tbh ur service is pathetic and trash :( worst experience ever!! http://t.co/help"
+          placeholder="Nhập nội dung Tweet tiếng Anh cần kiểm tra rồi nhấn Enter..."
+          required
+        />
+        <button type="submit" class="btn-primary" style="border: none; cursor: pointer;">Kiểm duyệt →</button>
+      </form>
+
+      <!-- Live Results Grid -->
+      <div class="live-results-grid reveal-section">
+        <div class="live-left">
+          <div id="verdict-card" class="glass-panel tilt-card verdict-box">
+            <span id="verdict-badge" class="eyebrow">Đang phân tích...</span>
+            <h3 id="verdict-title" class="verdict-title">—</h3>
+            <p id="verdict-desc" class="section-copy" style="margin-bottom: 0;">—</p>
+          </div>
+
+          <div class="glass-panel tilt-card" style="margin-top: 1.25rem;">
+            <span class="sub-tag">Văn bản sau khi chuẩn hóa</span>
+            <p id="cleaned-text" class="mono-box">—</p>
+
+            <span class="sub-tag" style="margin-top: 1.2rem;">Giải thích từ khóa tác động</span>
+            <div id="token-pills" class="token-pills"></div>
+          </div>
+        </div>
+
+        <div class="live-right">
+          <div class="glass-panel tilt-card gauge-panel">
+            <span class="sub-tag">Mức độ rủi ro phản cảm</span>
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 240 140" class="gauge-svg">
+                <path d="M 24 120 A 96 96 0 0 1 216 120" fill="none" stroke="rgba(22,21,19,0.08)" stroke-width="18" stroke-linecap="round" />
+                <path id="gauge-arc" d="M 24 120 A 96 96 0 0 1 216 120" fill="none" stroke="#FB7185" stroke-width="18" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" />
+                <line id="gauge-threshold-line" x1="120" y1="12" x2="120" y2="34" stroke="#161513" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+              <div class="gauge-center">
+                <div id="gauge-percent" class="gauge-percent">0%</div>
+                <div id="gauge-sub" class="gauge-sub">Ngưỡng 0.50</div>
+              </div>
+            </div>
+
+            <span class="sub-tag" style="margin-top: 1.1rem;">Trọng số đóng góp của các từ khóa</span>
+            <div id="token-bars" class="token-bars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BATCH MODERATION SECTION -->
+    <section id="batch" class="section">
+      <div class="section-header-split reveal-section">
+        <div>
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>02 / Kiểm duyệt hàng loạt</span>
+          </span>
+          <h2 class="section-heading">Sàng lọc đồng thời hàng trăm Tweet.</h2>
+        </div>
+
+        <div class="batch-actions">
+          <label class="btn-glass" style="cursor: pointer;">
+            <span>📂 Tải tệp CSV / TXT</span>
+            <input id="batch-file" type="file" accept=".csv,.txt" hidden />
+          </label>
+          <button id="btn-load-sample" class="btn-primary" style="border: none; cursor: pointer;">🚀 Dùng 200 mẫu thực tế</button>
+        </div>
+      </div>
+
+      <div id="batch-empty" class="glass-panel reveal-section" style="text-align: center; padding: 2.6rem;">
+        <p class="section-copy" style="margin: 0;">Chọn tệp <strong>CSV / TXT</strong> từ máy tính hoặc bấm <strong>Dùng 200 mẫu thực tế</strong> để hệ thống phân tích và xuất báo cáo.</p>
+      </div>
+
+      <div id="batch-results" style="display: none;">
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="glass-panel tilt-card kpi-item">
+            <span class="sub-tag">Tổng số Tweet</span>
+            <div id="kpi-total" class="stat-num">0</div>
+          </div>
+          <div class="glass-panel tilt-card kpi-item">
+            <span class="sub-tag">Phản cảm</span>
+            <div id="kpi-off" class="stat-num" style="-webkit-text-fill-color: #E11D48;">0</div>
+          </div>
+          <div class="glass-panel tilt-card kpi-item">
+            <span class="sub-tag">An toàn</span>
+            <div id="kpi-safe" class="stat-num" style="-webkit-text-fill-color: #0F8A72;">0</div>
+          </div>
+          <div class="glass-panel tilt-card kpi-item">
+            <span class="sub-tag">Tỷ lệ phản cảm</span>
+            <div id="kpi-rate" class="stat-num">0%</div>
+          </div>
+        </div>
+
+        <!-- Donut + Table -->
+        <div class="batch-layout" style="margin-top: 1.5rem;">
+          <div class="glass-panel tilt-card donut-panel">
+            <span class="sub-tag">Tỷ lệ phân loại lô dữ liệu</span>
+            <div class="donut-wrap">
+              <svg viewBox="0 0 180 180" class="donut-svg">
+                <circle cx="90" cy="90" r="66" fill="none" stroke="#0F8A72" stroke-width="22" opacity="0.85" />
+                <circle id="donut-off-arc" cx="90" cy="90" r="66" fill="none" stroke="#E11D48" stroke-width="22" stroke-dasharray="414.69" stroke-dashoffset="414.69" transform="rotate(-90 90 90)" />
+              </svg>
+              <div class="donut-center">
+                <div id="donut-pct" class="donut-pct">0%</div>
+                <div class="donut-lbl">Phản cảm</div>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <span><i style="background:#E11D48;"></i> Phản cảm</span>
+              <span><i style="background:#0F8A72;"></i> An toàn</span>
+            </div>
+          </div>
+
+          <div class="glass-panel table-panel">
+            <div class="table-toolbar">
+              <div class="filter-pills">
+                <button class="filter-btn active" data-filter="all">Tất cả</button>
+                <button class="filter-btn" data-filter="1">Chỉ phản cảm</button>
+                <button class="filter-btn" data-filter="0">Chỉ an toàn</button>
+              </div>
+              <button id="btn-download-csv" class="btn-primary" style="border: none; cursor: pointer; padding: 0.6rem 1.2rem; font-size: 0.85rem;">⬇ Tải kết quả CSV</button>
+            </div>
+            <div class="table-scroll">
+              <table class="glass-table">
+                <thead>
+                  <tr>
+                    <th>Nội dung Tweet</th>
+                    <th>Xác suất</th>
+                    <th>Dự đoán</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ARCHITECTURE / ABOUT SECTION -->
+    <section id="about" class="section">
+      <div class="about-grid">
+        <div class="about-text reveal-section">
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>03 / Kiến trúc mô hình</span>
+          </span>
+          <h2 class="section-heading">Hiệu năng từ 160.843 dữ liệu thực tế.</h2>
+          <p class="section-copy">
+            Hệ thống sử dụng hàm chuẩn hóa ngôn ngữ mạng <code>clean_tweet()</code> để dịch teencode và biểu tượng cảm xúc trước khi đưa qua bộ vector hóa TF-IDF 10.000 chiều và mô hình Logistic Regression tối ưu.
+          </p>
+        </div>
+
+        <div class="glass-panel tilt-card reveal-section">
+          <div class="stats-row">
+            <div class="stat-item">
+              <div class="stat-num">160.843</div>
+              <div class="stat-label">Mẫu tweet sạch đã khử trùng lặp</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">85,35%</div>
+              <div class="stat-label">F1-Score nhãn phản cảm trên tập Test</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">90,39%</div>
+              <div class="stat-label">Recall phát hiện tweet phản cảm</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">&lt; 0.5ms</div>
+              <div class="stat-label">Độ trễ suy luận trung bình mỗi câu</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 TweetGuard AI</span>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

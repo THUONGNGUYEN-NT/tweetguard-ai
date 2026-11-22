@@ -1,0 +1,7 @@
+Model,Mean Latency (ms / 1000 tweets),Std (ms)
+Decision Tree,224.5,21.0
+Linear SVM,294.24,40.08
+Neural Net (MLP),325.86,34.58
+Logistic Regression,433.99,214.61
+Random Forest,500.95,42.87
+VADER (Lexicon),894.25,149.3

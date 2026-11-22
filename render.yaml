@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: tweetguard-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: python tweet_app/server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9

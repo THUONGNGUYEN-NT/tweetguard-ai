@@ -1,0 +1,7 @@
+Model,Accuracy,Precision (Phản cảm=1),Recall (Phản cảm=1),F1 (Phản cảm=1),Macro-F1,F1 trên Tập Test
+Linear SVM,0.943,0.8455,0.9037,0.8736,0.9184,0.8588
+Logistic Regression,0.939,0.823,0.9174,0.8677,0.914,0.8359
+Neural Net (MLP),0.941,0.863,0.867,0.865,0.9136,0.8303
+Random Forest,0.846,0.6667,0.5872,0.6244,0.7638,0.7053
+Decision Tree,0.838,0.675,0.4954,0.5714,0.7358,0.5588
+VADER (Lexicon),0.735,0.4263,0.6239,0.5065,0.6627,0.4935

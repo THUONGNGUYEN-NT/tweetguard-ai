@@ -1,0 +1,24 @@
+# Virtual environment & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Raw dataset & compressed archives (available on Kaggle)
+Twitter_Data.csv
+app_bundle.zip
+
+# Duplicate bundle inside tweet_app (root app_bundle/ is used automatically)
+tweet_app/app_bundle/
+
+# Heavy Keras / duplicate artifacts not needed for the web app
+saved_artifacts/
+
+# Word report files & local helper batch
+*.docx
+Mo_TweetGuard_AI.bat
+
+# IDE & OS files
+.vscode/
+.DS_Store
+Thumbs.db
