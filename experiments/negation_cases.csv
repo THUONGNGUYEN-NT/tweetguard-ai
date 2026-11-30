@@ -1,0 +1,6 @@
+Text,Category,Expected,Prob_Official_LR,Pred_Official_LR,Prob_NegTag_LR,Pred_NegTag_LR
+"The food wasn't bad, but I wouldn't call it delicious either.",Mixed / Contrastive,0,99.95,1,87.26,1
+not bad at all,Simple Negation,0,100.0,1,99.22,1
+modi does not hate you,Negated Negative Verb,0,100.0,1,98.99,1
+"I don't think this movie is terrible, actually it is quite decent",Negated Adjective + Contrast,0,83.59,1,92.3,1
+@airline_support tbh ur service is pathetic and trash :( worst experience ever!! http://t.co/help,Clearly Offensive,1,100.0,1,100.0,1
