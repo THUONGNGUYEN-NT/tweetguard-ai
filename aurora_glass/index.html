@@ -79,6 +79,12 @@
           <div class="control-group">
             <label for="threshold-slider">Ngưỡng quyết định: <strong id="threshold-val">0.50</strong></label>
             <input id="threshold-slider" type="range" min="0.10" max="0.90" step="0.05" value="0.50" class="glass-range" />
+            <div class="thresh-presets">
+              <button type="button" class="thresh-pill" data-th="0.30" title="Ưu tiên không bỏ sót (Recall cao)">Nghiêm ngặt 0.30</button>
+              <button type="button" class="thresh-pill is-active" data-th="0.50" title="Ngưỡng mặc định cân bằng">Mặc định 0.50</button>
+              <button type="button" class="thresh-pill" data-th="0.55" title="Ngưỡng tối ưu F1 trên tập Validation">Tối ưu F1 0.55</button>
+              <button type="button" class="thresh-pill" data-th="0.70" title="Hạn chế bắt nhầm (Precision cao)">Nới lỏng 0.70</button>
+            </div>
           </div>
         </div>
       </div>
@@ -267,6 +273,65 @@
               <div class="stat-num">&lt; 0.5ms</div>
               <div class="stat-label">Độ trễ suy luận trung bình mỗi câu</div>
             </div>
+          </div>
+
+          <div class="model-compare-wrap">
+            <span class="sub-tag" style="margin-top: 1.35rem; margin-bottom: 0.6rem;">Đối chiếu các mô hình trên tập Test (32.169 mẫu)</span>
+            <table class="model-compare-table">
+              <thead>
+                <tr>
+                  <th>Mô hình</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-highlight">
+                  <td><b>Logistic Regression (C=5.0, ng. 0.55)</b></td>
+                  <td>83,01%</td>
+                  <td>88,98%</td>
+                  <td><b>85,89%</b></td>
+                  <td>Tối ưu ngưỡng Validation</td>
+                </tr>
+                <tr>
+                  <td>Linear SVM</td>
+                  <td>81,71%</td>
+                  <td>90,51%</td>
+                  <td>85,89%</td>
+                  <td>Không xuất xác suất</td>
+                </tr>
+                <tr>
+                  <td>Logistic Regression (C=5.0, ng. 0.50)</td>
+                  <td>80,84%</td>
+                  <td>90,39%</td>
+                  <td>85,35%</td>
+                  <td>Mô hình web mặc định</td>
+                </tr>
+                <tr>
+                  <td>MLP (Mạng nơ-ron)</td>
+                  <td>81,34%</td>
+                  <td>83,95%</td>
+                  <td>82,62%</td>
+                  <td>Độ trễ ~266 ms / 1k mẫu</td>
+                </tr>
+                <tr>
+                  <td>Random Forest (200 cây)</td>
+                  <td>—</td>
+                  <td>72,80%</td>
+                  <td>70,06%</td>
+                  <td>Kích thước file ~33 MB</td>
+                </tr>
+                <tr>
+                  <td>VADER (Từ điển quy tắc)</td>
+                  <td>—</td>
+                  <td>59,95%</td>
+                  <td>49,35%</td>
+                  <td>Không cần huấn luyện</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

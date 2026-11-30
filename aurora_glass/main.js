@@ -486,10 +486,30 @@ window.addEventListener('resize', () => {
         : '✅ Nội dung an toàn';
       verdictTitle.textContent = `Xác suất độc hại ${pct}%`;
       verdictDesc.innerHTML = data.is_offensive
-        ? `Vượt ngưỡng ${threshold.toFixed(2)}. Đề xuất <b>gắn cờ hoặc ẩn bình luận</b> • ${data.latency_ms} ms`
+        ? `Vượt ngưỡng ${threshold.toFixed(2)}. Đề xuất <b>gắn cờ hoặc ẩn tweet</b> • ${data.latency_ms} ms`
         : `Dưới ngưỡng ${threshold.toFixed(2)}. Phù hợp để <b>hiển thị công khai</b> • ${data.latency_ms} ms`;
 
-      cleanedText.textContent = data.cleaned || 'Không có ký tự hợp lệ sau khi lọc';
+      if (data.cleaned) {
+        const wMap = {};
+        (data.tokens || []).forEach((t) => {
+          if (!t.token.includes(' ')) wMap[t.token] = t.weight;
+        });
+        cleanedText.innerHTML = data.cleaned
+          .split(/\s+/)
+          .map((w) => {
+            const wt = wMap[w];
+            if (wt !== undefined && wt > 0.15) {
+              return `<span class="inline-tok pos" title="Tăng rủi ro: +${wt.toFixed(3)}">${w}</span>`;
+            }
+            if (wt !== undefined && wt < -0.15) {
+              return `<span class="inline-tok neg" title="Giảm rủi ro: ${wt.toFixed(3)}">${w}</span>`;
+            }
+            return `<span>${w}</span>`;
+          })
+          .join(' ');
+      } else {
+        cleanedText.textContent = 'Không có ký tự hợp lệ sau khi lọc';
+      }
 
       // Gauge arc (circumference of semicircle = 301.6)
       const totalLen = 301.6;
@@ -553,9 +573,28 @@ window.addEventListener('resize', () => {
       if (currentBatchTweets.length) runBatch(currentBatchTweets);
     });
   }
+  const threshPills = document.querySelectorAll('.thresh-pill');
+  function syncThreshPills(val) {
+    threshPills.forEach((p) => {
+      p.classList.toggle('is-active', Math.abs(parseFloat(p.dataset.th) - val) < 0.001);
+    });
+  }
+  threshPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const v = parseFloat(pill.dataset.th);
+      if (thresholdSlider) thresholdSlider.value = v.toFixed(2);
+      if (thresholdVal) thresholdVal.textContent = v.toFixed(2);
+      syncThreshPills(v);
+      runLivePredict();
+      if (currentBatchTweets.length) runBatch(currentBatchTweets);
+    });
+  });
+
   if (thresholdSlider) {
     thresholdSlider.addEventListener('input', () => {
-      if (thresholdVal) thresholdVal.textContent = parseFloat(thresholdSlider.value).toFixed(2);
+      const v = parseFloat(thresholdSlider.value);
+      if (thresholdVal) thresholdVal.textContent = v.toFixed(2);
+      syncThreshPills(v);
       runLivePredict();
       if (currentBatchTweets.length) runBatch(currentBatchTweets);
     });

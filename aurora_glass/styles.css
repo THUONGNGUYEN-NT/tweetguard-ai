@@ -1061,3 +1061,69 @@ main {
   .live-results-grid, .batch-layout { grid-template-columns: 1fr; }
   .live-input-bar { flex-direction: column; }
 }
+
+
+/* --- Threshold Presets, Inline Token Highlighting & Model Comparison Table --- */
+.thresh-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.thresh-pill {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 21, 19, 0.14);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.thresh-pill:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+}
+.thresh-pill.is-active {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+.inline-tok {
+  display: inline-block;
+  padding: 0.05rem 0.32rem;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.inline-tok.pos {
+  background: rgba(225, 29, 72, 0.14);
+  color: #be123c;
+}
+.inline-tok.neg {
+  background: rgba(15, 138, 114, 0.14);
+  color: #0f766e;
+}
+.model-compare-wrap {
+  overflow-x: auto;
+}
+.model-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  text-align: left;
+}
+.model-compare-table th,
+.model-compare-table td {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid rgba(22, 21, 19, 0.08);
+}
+.model-compare-table th {
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+}
+.model-compare-table tr.is-highlight {
+  background: rgba(79, 70, 229, 0.07);
+}
