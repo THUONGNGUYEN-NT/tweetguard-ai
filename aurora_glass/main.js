@@ -646,6 +646,37 @@ window.addEventListener('resize', () => {
     donutArc.style.strokeDashoffset = (circ * (1 - data.rate / 100)).toFixed(1);
     donutPct.textContent = `${data.rate}%`;
 
+    const hotWordsEl = document.getElementById('batch-hot-words');
+    if (hotWordsEl) {
+      const stopWords = new Set([
+        'the','and','for','that','this','with','you','are','was','were','have','has','had',
+        'not','but','from','they','his','her','their','our','your','will','would','can',
+        'could','all','out','about','who','what','when','where','why','how','just','like',
+        'more','than','into','over','after','also','only','even','because','there','then',
+        'them','these','those','very','much','one','two','get','got','make','made','say',
+        'said','see','now','way','any','some','such','being','been','does','did','doing',
+        'dont','cant','wont','isnt','arent','wasnt','didnt','doesnt','she','him','its','via',
+        'http','https','com','www','amp','quot'
+      ]);
+      const counts = {};
+      lastBatchRows
+        .filter((r) => r.label === 1)
+        .forEach((r) => {
+          const words = (r.tweet || '').toLowerCase().match(/[a-z]{3,}/g) || [];
+          words.forEach((w) => {
+            if (!stopWords.has(w)) counts[w] = (counts[w] || 0) + 1;
+          });
+        });
+      const topWords = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+      hotWordsEl.innerHTML = topWords.length
+        ? topWords
+            .map(([w, c]) => `<span class="tok-pill pos">${w} <b>×${c}</b></span>`)
+            .join('')
+        : '<span class="tok-pill neu">Không có tweet phản cảm nào bị gắn cờ ở ngưỡng hiện tại</span>';
+    }
+
     renderBatchTable();
   }
 
