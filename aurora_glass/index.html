@@ -195,8 +195,8 @@
           </div>
         </div>
 
-        <!-- Donut + Table -->
-        <div class="batch-layout" style="margin-top: 1.5rem;">
+        <!-- Donut + Hot Words + Table -->
+        <div class="batch-layout" style="margin-top: 0.9rem;">
           <div class="glass-panel tilt-card donut-panel">
             <span class="sub-tag">Tỷ lệ phân loại lô dữ liệu</span>
             <div class="donut-wrap">
@@ -213,6 +213,11 @@
               <span><i style="background:#E11D48;"></i> Phản cảm</span>
               <span><i style="background:#0F8A72;"></i> An toàn</span>
             </div>
+
+            <div class="hot-words-divider">
+              <span class="sub-tag" style="margin-bottom: 0.4rem;">🔥 Top từ khóa phản cảm</span>
+              <div id="batch-hot-words" class="token-pills"></div>
+            </div>
           </div>
 
           <div class="glass-panel table-panel">
@@ -222,7 +227,7 @@
                 <button class="filter-btn" data-filter="1">Chỉ phản cảm</button>
                 <button class="filter-btn" data-filter="0">Chỉ an toàn</button>
               </div>
-              <button id="btn-download-csv" class="btn-primary" style="border: none; cursor: pointer; padding: 0.6rem 1.2rem; font-size: 0.85rem;">⬇ Tải kết quả CSV</button>
+              <button id="btn-download-csv" class="btn-primary" style="border: none; cursor: pointer; padding: 0.5rem 1.05rem; font-size: 0.82rem;">⬇ Tải kết quả CSV</button>
             </div>
             <div class="table-scroll">
               <table class="glass-table">
@@ -237,12 +242,6 @@
               </table>
             </div>
           </div>
-        </div>
-
-        <!-- Hot Trigger Keywords in Flagged Tweets -->
-        <div class="glass-panel hot-words-panel" style="margin-top: 1.25rem;">
-          <span class="sub-tag">🔥 Top từ khóa nổi bật trong các tweet bị gắn cờ phản cảm</span>
-          <div id="batch-hot-words" class="token-pills" style="margin-top: 0.55rem;"></div>
         </div>
       </div>
     </section>
