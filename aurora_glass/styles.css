@@ -211,12 +211,12 @@ main {
 }
 
 .hero-inner {
-  max-width: 650px;
+  max-width: 920px;
 }
 
 .hero-title {
   font-family: 'Be Vietnam Pro', sans-serif;
-  font-size: clamp(2.5rem, 4.6vw, 3.9rem);
+  font-size: clamp(2rem, 3.7vw, 3.35rem);
   font-weight: 700;
   line-height: 1.16;
   letter-spacing: -0.025em;
