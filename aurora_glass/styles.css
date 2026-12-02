@@ -2,19 +2,19 @@
    AURORA GLASS — BRIGHT MINIMALIST 3D STUDIO STYLESHEET
    ========================================================================== */
 :root {
-  --ivory: #FCFBF8;
-  --ivory-warm: #F5F2EB;
-  --ink: #161513;
-  --ink-soft: #57534E;
-  --ink-faint: #8C867E;
-  --cyan: #22D3EE;
+  --ivory: #EEF2FF;
+  --ivory-warm: #E8ECFA;
+  --ink: #1E1B4B;
+  --ink-soft: #475569;
+  --ink-faint: #64748B;
+  --cyan: #38BDF8;
   --aqua: #2DD4BF;
-  --lavender: #C084FC;
-  --pink: #F472B6;
-  --coral: #FB7185;
-  --glass-bg: rgba(255, 255, 255, 0.54);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --shadow-soft: 0 28px 64px -28px rgba(22, 21, 19, 0.14);
+  --lavender: #8B5CF6;
+  --pink: #EC4899;
+  --coral: #F43F5E;
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --shadow-soft: 0 24px 60px -24px rgba(67, 56, 202, 0.14);
 }
 
 *, *::before, *::after {
@@ -25,7 +25,7 @@ html {
   scroll-behavior: smooth;
   background: var(--ivory);
   color: var(--ink);
-  font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -33,10 +33,10 @@ body {
   margin: 0;
   overflow-x: hidden;
   background:
-    radial-gradient(circle at 82% 14%, rgba(34, 211, 238, 0.10) 0%, transparent 42%),
-    radial-gradient(circle at 65% 32%, rgba(192, 132, 252, 0.09) 0%, transparent 44%),
-    radial-gradient(circle at 20% 78%, rgba(251, 113, 133, 0.08) 0%, transparent 45%),
-    linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 45%, #F6F3EC 100%);
+    radial-gradient(circle at 82% 14%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 60% 34%, rgba(168, 85, 247, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 18% 78%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+    linear-gradient(135deg, #EEF2FF 0%, #EAEFFC 42%, #F3ECFE 74%, #E7F0FD 100%);
 }
 
 /* Fixed WebGL 3D Canvas Layer */
@@ -80,10 +80,10 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 1.35rem clamp(1.5rem, 5vw, 4.5rem);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: rgba(252, 251, 248, 0.58);
-  border-bottom: 1px solid rgba(22, 21, 19, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: rgba(242, 244, 255, 0.72);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.10);
 }
 
 .nav-brand {
@@ -215,9 +215,9 @@ main {
 }
 
 .hero-title {
-  font-family: 'Be Vietnam Pro', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
   font-size: clamp(2rem, 3.7vw, 3.35rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.16;
   letter-spacing: -0.025em;
   margin: 1.4rem 0 1.25rem 0;
@@ -225,7 +225,7 @@ main {
 }
 
 .hero-title .iridescent-text {
-  background: linear-gradient(110deg, #0284C7 0%, #6366F1 55%, #EC4899 100%);
+  background: linear-gradient(110deg, #6366F1 0%, #8B5CF6 52%, #3B82F6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
