@@ -511,20 +511,13 @@ window.addEventListener('resize', () => {
         cleanedText.textContent = 'Không có ký tự hợp lệ sau khi lọc';
       }
 
-      // Gauge arc & horizontal prob bar
+      // Gauge arc (circumference of semicircle = 301.6)
       const totalLen = 301.6;
       gaugeArc.style.strokeDashoffset = (totalLen * (1 - data.prob)).toFixed(1);
       gaugeArc.style.stroke = data.is_offensive ? '#E11D48' : '#0F8A72';
       gaugePercent.textContent = `${Math.round(data.prob * 100)}%`;
       gaugePercent.style.color = data.is_offensive ? '#BE123C' : '#0F766E';
       gaugeSub.textContent = `Ngưỡng ${threshold.toFixed(2)}`;
-      const probBarFill = document.getElementById('prob-bar-fill');
-      if (probBarFill) {
-        probBarFill.style.width = `${Math.min(100, data.prob * 100).toFixed(1)}%`;
-        probBarFill.style.background = data.is_offensive
-          ? 'linear-gradient(90deg, #FB7185, #E11D48)'
-          : 'linear-gradient(90deg, #34D399, #0F8A72)';
-      }
 
       // XAI Token Pills & Bars
       if (data.tokens && data.tokens.length) {
@@ -561,25 +554,7 @@ window.addEventListener('resize', () => {
     }
   }
 
-  // Live event listeners + char counter + Enter to submit
-  const charCounter = document.getElementById('char-counter');
-  function updateCharCounter() {
-    if (charCounter && tweetInput) {
-      charCounter.textContent = `${tweetInput.value.length} / 280`;
-    }
-  }
-  updateCharCounter();
-
-  if (tweetInput) {
-    tweetInput.addEventListener('input', updateCharCounter);
-    tweetInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        runLivePredict();
-      }
-    });
-  }
-
+  // Live event listeners
   if (liveForm) {
     liveForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -588,10 +563,7 @@ window.addEventListener('resize', () => {
   }
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (tweetInput) {
-        tweetInput.value = btn.dataset.text || '';
-        updateCharCounter();
-      }
+      if (tweetInput) tweetInput.value = btn.dataset.text || '';
       runLivePredict();
     });
   });
@@ -673,11 +645,6 @@ window.addEventListener('resize', () => {
     const circ = 414.69;
     donutArc.style.strokeDashoffset = (circ * (1 - data.rate / 100)).toFixed(1);
     donutPct.textContent = `${data.rate}%`;
-    const dOff = document.getElementById('donut-off-count');
-    const dSafe = document.getElementById('donut-safe-count');
-    if (dOff) dOff.textContent = data.offensive.toLocaleString();
-    if (dSafe) dSafe.textContent = data.safe.toLocaleString();
-    if (btnDownloadCsv) btnDownloadCsv.disabled = false;
 
     const hotWordsEl = document.getElementById('batch-hot-words');
     if (hotWordsEl) {
@@ -702,12 +669,12 @@ window.addEventListener('resize', () => {
         });
       const topWords = Object.entries(counts)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 6);
+        .slice(0, 10);
       hotWordsEl.innerHTML = topWords.length
         ? topWords
-            .map(([w, c]) => `<div class="hot-word-row"><span>${w}</span><span class="hot-word-count">×${c}</span></div>`)
+            .map(([w, c]) => `<span class="tok-pill pos">${w} <b>×${c}</b></span>`)
             .join('')
-        : '<div class="hot-word-empty">Không có tweet phản cảm nào bị gắn cờ</div>';
+        : '<span class="tok-pill neu">Không có tweet phản cảm nào bị gắn cờ ở ngưỡng hiện tại</span>';
     }
 
     renderBatchTable();
@@ -723,37 +690,20 @@ window.addEventListener('resize', () => {
     });
   }
 
-  function handleBatchFileObj(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      const text = ev.target.result;
-      let lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      if (file.name.endsWith('.csv') && lines.length > 1) {
-        lines = lines.slice(1).map((l) => l.split(',')[0].replace(/^"|"$/g, ''));
-      }
-      await runBatch(lines);
-    };
-    reader.readAsText(file, 'utf-8');
-  }
-
   if (batchFile) {
-    batchFile.addEventListener('change', (e) => handleBatchFileObj(e.target.files[0]));
-  }
-
-  const batchDropzone = document.getElementById('batch-dropzone');
-  if (batchDropzone) {
-    batchDropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      batchDropzone.classList.add('is-dragover');
-    });
-    batchDropzone.addEventListener('dragleave', () => batchDropzone.classList.remove('is-dragover'));
-    batchDropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      batchDropzone.classList.remove('is-dragover');
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-        handleBatchFileObj(e.dataTransfer.files[0]);
-      }
+    batchFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const text = ev.target.result;
+        let lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (file.name.endsWith('.csv') && lines.length > 1) {
+          lines = lines.slice(1).map((l) => l.split(',')[0].replace(/^"|"$/g, ''));
+        }
+        await runBatch(lines);
+      };
+      reader.readAsText(file, 'utf-8');
     });
   }
 

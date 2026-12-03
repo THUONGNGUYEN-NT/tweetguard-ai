@@ -2,19 +2,19 @@
    AURORA GLASS — BRIGHT MINIMALIST 3D STUDIO STYLESHEET
    ========================================================================== */
 :root {
-  --ivory: #EEF2FF;
-  --ivory-warm: #E8ECFA;
-  --ink: #1E1B4B;
-  --ink-soft: #475569;
-  --ink-faint: #64748B;
-  --cyan: #38BDF8;
+  --ivory: #FCFBF8;
+  --ivory-warm: #F5F2EB;
+  --ink: #161513;
+  --ink-soft: #57534E;
+  --ink-faint: #8C867E;
+  --cyan: #22D3EE;
   --aqua: #2DD4BF;
-  --lavender: #8B5CF6;
-  --pink: #EC4899;
-  --coral: #F43F5E;
-  --glass-bg: rgba(255, 255, 255, 0.66);
-  --glass-border: rgba(255, 255, 255, 0.92);
-  --shadow-soft: 0 24px 60px -24px rgba(67, 56, 202, 0.14);
+  --lavender: #C084FC;
+  --pink: #F472B6;
+  --coral: #FB7185;
+  --glass-bg: rgba(255, 255, 255, 0.54);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --shadow-soft: 0 28px 64px -28px rgba(22, 21, 19, 0.14);
 }
 
 *, *::before, *::after {
@@ -25,7 +25,7 @@ html {
   scroll-behavior: smooth;
   background: var(--ivory);
   color: var(--ink);
-  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -33,10 +33,10 @@ body {
   margin: 0;
   overflow-x: hidden;
   background:
-    radial-gradient(circle at 82% 14%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
-    radial-gradient(circle at 60% 34%, rgba(168, 85, 247, 0.14) 0%, transparent 48%),
-    radial-gradient(circle at 18% 78%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
-    linear-gradient(135deg, #EEF2FF 0%, #EAEFFC 42%, #F3ECFE 74%, #E7F0FD 100%);
+    radial-gradient(circle at 82% 14%, rgba(34, 211, 238, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 65% 32%, rgba(192, 132, 252, 0.09) 0%, transparent 44%),
+    radial-gradient(circle at 20% 78%, rgba(251, 113, 133, 0.08) 0%, transparent 45%),
+    linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 45%, #F6F3EC 100%);
 }
 
 /* Fixed WebGL 3D Canvas Layer */
@@ -80,10 +80,10 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 1.35rem clamp(1.5rem, 5vw, 4.5rem);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: rgba(242, 244, 255, 0.72);
-  border-bottom: 1px solid rgba(99, 102, 241, 0.10);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(252, 251, 248, 0.58);
+  border-bottom: 1px solid rgba(22, 21, 19, 0.05);
 }
 
 .nav-brand {
@@ -211,13 +211,13 @@ main {
 }
 
 .hero-inner {
-  max-width: 920px;
+  max-width: 650px;
 }
 
 .hero-title {
-  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
-  font-size: clamp(2rem, 3.7vw, 3.35rem);
-  font-weight: 800;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(2.5rem, 4.6vw, 3.9rem);
+  font-weight: 700;
   line-height: 1.16;
   letter-spacing: -0.025em;
   margin: 1.4rem 0 1.25rem 0;
@@ -225,7 +225,7 @@ main {
 }
 
 .hero-title .iridescent-text {
-  background: linear-gradient(110deg, #6366F1 0%, #8B5CF6 52%, #3B82F6 100%);
+  background: linear-gradient(110deg, #0284C7 0%, #6366F1 55%, #EC4899 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -1150,335 +1150,4 @@ main {
 }
 .model-compare-table tr.is-highlight {
   background: rgba(79, 70, 229, 0.07);
-}
-
-
-/* ==========================================================================
-   AURORA GLASS V2 — ALIGNED MOCKUP LAYOUT
-   ========================================================================== */
-.site-nav {
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1.6rem;
-}
-.nav-link {
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  padding: 0.35rem 0.1rem;
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-.nav-link:hover,
-.nav-link.active {
-  color: var(--ink);
-  border-bottom-color: #6366f1;
-}
-.nav-cta {
-  text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: #ffffff;
-  background: var(--ink);
-  padding: 0.55rem 1.15rem;
-  border-radius: 999px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.nav-cta:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 22px -10px rgba(22, 21, 19, 0.45);
-}
-
-/* Hero Quick Cards */
-.hero-section {
-  justify-content: space-between;
-  gap: 2.2rem;
-}
-.hero-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
-  max-width: 920px;
-}
-.hero-feature-card {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.05rem 1.25rem;
-  text-decoration: none;
-  color: var(--ink);
-  border-radius: 20px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-.hero-feature-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 36px -18px rgba(79, 70, 229, 0.25);
-}
-.hfc-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  font-size: 1.15rem;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.hfc-icon-indigo {
-  background: rgba(99, 102, 241, 0.14);
-  color: #4f46e5;
-}
-.hfc-icon-purple {
-  background: rgba(168, 85, 247, 0.14);
-  color: #7e22ce;
-}
-.hfc-title {
-  font-size: 0.96rem;
-  font-weight: 700;
-  margin-bottom: 0.18rem;
-}
-.hfc-sub {
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-  line-height: 1.4;
-}
-.hfc-arrow {
-  margin-left: auto;
-  font-size: 1.05rem;
-  color: var(--ink-soft);
-}
-
-/* Section 01 — Balanced 2-Col Dashboard */
-.section-head-compact {
-  margin-bottom: 1.1rem;
-}
-.section-head-compact .section-heading {
-  margin-top: 0.6rem;
-  font-size: clamp(1.6rem, 2.8vw, 2.25rem);
-}
-.live-input-panel,
-.live-output-panel {
-  padding: 1.25rem 1.35rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-.inline-controls-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
-}
-.live-textarea-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-.textarea-wrap {
-  position: relative;
-}
-.live-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.85rem 1rem 1.65rem 1rem;
-  border-radius: 16px;
-  border: 1px solid rgba(22, 21, 19, 0.12);
-  background: rgba(255, 255, 255, 0.78);
-  font-family: inherit;
-  font-size: 0.94rem;
-  line-height: 1.5;
-  color: var(--ink);
-  resize: vertical;
-  outline: none;
-}
-.live-textarea:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
-}
-.char-counter {
-  position: absolute;
-  right: 0.85rem;
-  bottom: 0.55rem;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  color: var(--ink-faint);
-}
-.btn-analyze {
-  width: 100%;
-  border: none;
-  cursor: pointer;
-  padding: 0.82rem 1.25rem;
-  border-radius: 14px;
-  font-family: inherit;
-  font-size: 0.94rem;
-  font-weight: 600;
-  color: #ffffff;
-  background: linear-gradient(120deg, #1e1b4b 0%, #4338ca 55%, #6366f1 100%);
-  box-shadow: 0 12px 26px -12px rgba(67, 56, 202, 0.55);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.btn-analyze:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 30px -12px rgba(67, 56, 202, 0.65);
-}
-.normalized-block .mono-box {
-  margin: 0.35rem 0 0 0;
-}
-
-.verdict-banner {
-  padding: 0.95rem 1.1rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(22, 21, 19, 0.08);
-}
-.verdict-banner.is-off {
-  background: rgba(255, 241, 242, 0.75);
-  border-color: rgba(225, 29, 72, 0.22);
-}
-.verdict-banner.is-safe {
-  background: rgba(236, 253, 245, 0.75);
-  border-color: rgba(15, 138, 114, 0.22);
-}
-.verdict-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-}
-.gauge-percent-pill {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-.verdict-banner .verdict-title {
-  margin: 0.45rem 0 0.2rem 0;
-  font-size: 1.55rem;
-}
-.verdict-desc {
-  margin: 0 0 0.65rem 0;
-  font-size: 0.86rem;
-  color: var(--ink-soft);
-}
-.prob-bar-track {
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(22, 21, 19, 0.08);
-  overflow: hidden;
-}
-.prob-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.explain-split {
-  display: grid;
-  grid-template-columns: 155px 1fr;
-  gap: 1rem;
-  align-items: start;
-}
-.gauge-mini-wrap .gauge-wrap {
-  width: 150px;
-  height: 92px;
-  margin: 0.35rem auto 0 auto;
-}
-.gauge-mini-wrap .gauge-sub {
-  font-size: 0.74rem;
-}
-.pills-row-wrap {
-  padding-top: 0.45rem;
-  border-top: 1px solid rgba(22, 21, 19, 0.07);
-}
-
-/* Section 02 — Upload Dropzone & Ranked Hot Words */
-.batch-top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
-}
-.batch-top-bar .section-heading {
-  margin-top: 0.45rem;
-  margin-bottom: 0;
-}
-.batch-dropzone {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.9rem 1.25rem;
-  border: 1.5px dashed rgba(99, 102, 241, 0.35);
-  background: rgba(255, 255, 255, 0.68);
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-.batch-dropzone.is-dragover {
-  border-color: #4f46e5;
-  background: rgba(238, 242, 255, 0.88);
-}
-.dropzone-label {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  cursor: pointer;
-  flex: 1;
-}
-.dropzone-icon {
-  font-size: 1.55rem;
-}
-.dropzone-text {
-  display: flex;
-  flex-direction: column;
-  font-size: 0.86rem;
-  color: var(--ink-soft);
-}
-.dropzone-text strong {
-  color: var(--ink);
-  font-size: 0.92rem;
-}
-
-.hot-words-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-.hot-word-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.28rem 0.55rem;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.62);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-.hot-word-count {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #be123c;
-  background: rgba(225, 29, 72, 0.12);
-  padding: 0.12rem 0.45rem;
-  border-radius: 999px;
-}
-.hot-word-empty {
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-}
-
-@media (max-width: 900px) {
-  .nav-links,
-  .nav-cta {
-    display: none;
-  }
-  .hero-cards-grid,
-  .explain-split {
-    grid-template-columns: 1fr;
-  }
 }
