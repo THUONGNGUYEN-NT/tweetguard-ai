@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ============================================================================
-// 1. THREE.JS REAL-TIME 3D OPTICAL CRYSTAL BUBBLES & SILK GLASS RIBBONS
+// 1. THREE.JS REAL-TIME 3D AURORA GLASS RIBBON & BUBBLES SCULPTURE
 // ============================================================================
 const canvas = document.getElementById('aurora-webgl');
 const renderer = new THREE.WebGLRenderer({
@@ -17,7 +17,6 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
 
-// Studio portrait lens (31 deg) keeps spheres perfectly round even near viewport edges
 const camera = new THREE.PerspectiveCamera(
   31,
   window.innerWidth / window.innerHeight,
@@ -26,382 +25,107 @@ const camera = new THREE.PerspectiveCamera(
 );
 camera.position.set(0, 0, 15.2);
 
-// Master group positioned toward center-right in Hero
+// Master group positioned on the right side of Hero
 const artGroup = new THREE.Group();
-artGroup.position.set(2.15, 0.08, 0);
 scene.add(artGroup);
 
-// ----------------------------------------------------------------------------
-// Flowing 3D Sculptural Pastel Glass Ribbons (Parallel-Transport Frames)
-// ----------------------------------------------------------------------------
-function computeParallelTransportFrames(curve, segments) {
-  const tangents = [];
-  const normals = [];
-  const binormals = [];
-
-  for (let i = 0; i <= segments; i++) {
-    tangents.push(curve.getTangentAt(i / segments).normalize());
+function getResponsiveHeroOffset() {
+  const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+  if (aspect < 1.05) {
+    return { x: 0.0, y: -1.15, scale: 0.68 };
   }
-
-  const initNormal = new THREE.Vector3(0, 0, 1);
-  if (Math.abs(tangents[0].dot(initNormal)) > 0.9) initNormal.set(0, 1, 0);
-  const firstBinormal = new THREE.Vector3().crossVectors(tangents[0], initNormal).normalize();
-  const firstNormal = new THREE.Vector3().crossVectors(firstBinormal, tangents[0]).normalize();
-  normals.push(firstNormal);
-  binormals.push(firstBinormal);
-
-  const rotAxis = new THREE.Vector3();
-  const quat = new THREE.Quaternion();
-  for (let i = 1; i <= segments; i++) {
-    const prevN = normals[i - 1].clone();
-    rotAxis.crossVectors(tangents[i - 1], tangents[i]);
-    if (rotAxis.lengthSq() > 1e-10) {
-      rotAxis.normalize();
-      const angle = Math.acos(THREE.MathUtils.clamp(tangents[i - 1].dot(tangents[i]), -1, 1));
-      quat.setFromAxisAngle(rotAxis, angle);
-      prevN.applyQuaternion(quat).normalize();
-    }
-    const nextB = new THREE.Vector3().crossVectors(tangents[i], prevN).normalize();
-    normals.push(prevN);
-    binormals.push(nextB);
+  if (aspect < 1.42) {
+    return { x: 1.85, y: -0.05, scale: 0.84 };
   }
-  return { normals, binormals };
+  return { x: 2.55, y: -0.04, scale: 1.0 };
 }
 
-const ribbonVertexShader = /* glsl */ `
-  varying vec3 vViewNormal;
-  varying vec3 vViewDir;
+const initialHeroPose = getResponsiveHeroOffset();
+artGroup.position.set(initialHeroPose.x, initialHeroPose.y, 0);
+artGroup.scale.setScalar(initialHeroPose.scale);
+
+// Subdivided 3D sculpture mesh (16:9 aspect matching 1536x864 RGBA artwork)
+const sculptureGeo = new THREE.PlaneGeometry(9.6, 5.4, 72, 42);
+sculptureGeo.userData.basePositions = Float32Array.from(sculptureGeo.attributes.position.array);
+
+const sculptureVertexShader = /* glsl */ `
   varying vec2 vUv;
 
   void main() {
     vUv = uv;
-    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    vViewNormal = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPos.xyz);
-    gl_Position = projectionMatrix * mvPos;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
-const ribbonFragmentShader = /* glsl */ `
+const sculptureFragmentShader = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform float uLoaded;
+  uniform float uOpacity;
   uniform float uTime;
-  uniform vec3 uColorA;
-  uniform vec3 uColorB;
-  uniform float uSeed;
+  uniform vec2 uMouse;
 
-  varying vec3 vViewNormal;
-  varying vec3 vViewDir;
   varying vec2 vUv;
 
   void main() {
-    vec3 N = normalize(vViewNormal);
-    if (!gl_FrontFacing) N = -N;
-    vec3 V = normalize(vViewDir);
+    if (uLoaded < 0.5) discard;
 
-    float ndv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndv, 2.2);
+    vec4 tex = texture2D(uMap, vUv);
+    if (tex.a < 0.004) discard;
 
-    vec3 keyDir = normalize(vec3(-0.55, 0.72, 0.65));
-    float diff = clamp(dot(N, keyDir) * 0.5 + 0.5, 0.0, 1.0);
+    vec3 col = tex.rgb;
 
-    // Sculptural frosted pastel gradient + subtle fold shadow for 3D depth on white background
-    vec3 baseTint = mix(uColorA, uColorB, vUv.y * 0.7 + 0.3 * sin(vUv.y * 4.0 + uTime * 0.4 + uSeed));
-    vec3 foldShadow = baseTint * vec3(0.76, 0.80, 0.88);
-    vec3 col = mix(foldShadow, baseTint, smoothstep(0.15, 0.88, diff));
+    // Subtle cursor-reactive studio light shimmer across the glass silhouette
+    vec2 cursorUv = vec2(0.52 + uMouse.x * 0.28, 0.52 + uMouse.y * 0.24);
+    float distToCursor = distance(vUv, cursorUv);
+    float cursorSheen = smoothstep(0.42, 0.0, distToCursor) * 0.065;
 
-    // Subtle iridescent silk edge & soft studio specular sheen
-    float iridPhase = (1.0 - ndv) * 4.2 + vUv.y * 3.0 + uSeed;
-    vec3 irid = 0.55 + 0.45 * cos(iridPhase + vec3(0.1, 2.1, 4.2));
-    col = mix(col, irid, fresnel * 0.28);
+    // Gentle living iridescent light drift along the ribbon curve
+    float waveSheen = sin(vUv.x * 5.2 - vUv.y * 3.4 + uTime * 0.75) * 0.5 + 0.5;
+    float glassMask = smoothstep(0.15, 0.75, tex.a);
+    col += vec3(0.94, 0.97, 1.0) * (cursorSheen + waveSheen * 0.018) * glassMask;
 
-    vec3 H = normalize(keyDir + V);
-    float spec = pow(clamp(dot(N, H), 0.0, 1.0), 36.0);
-    col += vec3(1.0) * spec * 0.42;
-
-    // Smooth tapered ends & clean frosted edge definition
-    float endFade = smoothstep(0.0, 0.08, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
-    float edgeHighlight = smoothstep(0.38, 0.5, abs(vUv.x - 0.5));
-    col = mix(col, col * 0.88 + vec3(0.12), edgeHighlight * 0.35);
-
-    float alpha = (0.28 + fresnel * 0.26 + spec * 0.22 + edgeHighlight * 0.12) * endFade;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.68));
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), tex.a * uOpacity);
   }
 `;
 
-function buildGlassRibbon(points, width, segments, colorHexA, colorHexB, rIdx) {
-  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.5);
-  const frames = computeParallelTransportFrames(curve, segments);
-  const crossSegs = 8;
-  const positions = [];
-  const uvs = [];
-  const indices = [];
+const ribbonMat = new THREE.ShaderMaterial({
+  vertexShader: sculptureVertexShader,
+  fragmentShader: sculptureFragmentShader,
+  uniforms: {
+    uMap: { value: null },
+    uLoaded: { value: 0 },
+    uOpacity: { value: 1.0 },
+    uTime: { value: 0 },
+    uMouse: { value: new THREE.Vector2(0, 0) },
+  },
+  transparent: true,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  toneMapped: false,
+});
 
-  for (let i = 0; i <= segments; i++) {
-    const t = i / segments;
-    const p = curve.getPointAt(t);
-    const n = frames.normals[i];
-    const b = frames.binormals[i];
-    const taper = Math.sin(t * Math.PI);
-    const halfW = width * (0.28 + 0.72 * taper);
+const sculptureMesh = new THREE.Mesh(sculptureGeo, ribbonMat);
+artGroup.add(sculptureMesh);
 
-    const twist = t * Math.PI * 1.15 + rIdx * 0.45;
-    const widthDir = new THREE.Vector3()
-      .addScaledVector(n, Math.cos(twist))
-      .addScaledVector(b, Math.sin(twist))
-      .normalize();
-    const camberDir = new THREE.Vector3()
-      .addScaledVector(n, -Math.sin(twist))
-      .addScaledVector(b, Math.cos(twist))
-      .normalize();
-
-    for (let j = 0; j <= crossSegs; j++) {
-      const u = j / crossSegs;
-      const across = (u - 0.5) * 2.0 * halfW;
-      const camber = Math.sin(u * Math.PI) * halfW * 0.14;
-      const vx = p.x + widthDir.x * across + camberDir.x * camber;
-      const vy = p.y + widthDir.y * across + camberDir.y * camber;
-      const vz = p.z + widthDir.z * across + camberDir.z * camber;
-      positions.push(vx, vy, vz);
-      uvs.push(u, t);
-    }
-
-    if (i < segments) {
-      const stride = crossSegs + 1;
-      for (let j = 0; j < crossSegs; j++) {
-        const a = i * stride + j;
-        const bIdx = a + 1;
-        const c = (i + 1) * stride + j;
-        const d = c + 1;
-        indices.push(a, bIdx, c, bIdx, d, c);
-      }
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  geo.userData.basePositions = Float32Array.from(positions);
-
-  const mat = new THREE.ShaderMaterial({
-    vertexShader: ribbonVertexShader,
-    fragmentShader: ribbonFragmentShader,
-    uniforms: {
-      uTime: { value: 0 },
-      uColorA: { value: new THREE.Color(colorHexA) },
-      uColorB: { value: new THREE.Color(colorHexB) },
-      uSeed: { value: rIdx * 1.7 },
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.renderOrder = 1 + rIdx;
-  return mesh;
+// Load high-res transparent RGBA ribbon artwork (WebP with PNG fallback)
+const texLoader = new THREE.TextureLoader();
+function applyRibbonTexture(tex) {
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  tex.needsUpdate = true;
+  ribbonMat.uniforms.uMap.value = tex;
+  ribbonMat.uniforms.uLoaded.value = 1.0;
 }
 
-const ribbons = [
-  buildGlassRibbon(
-    [
-      new THREE.Vector3(-3.3, -2.5, -1.3),
-      new THREE.Vector3(-1.1, 1.35, 0.65),
-      new THREE.Vector3(1.45, -0.55, 1.35),
-      new THREE.Vector3(3.65, 2.25, -0.45),
-      new THREE.Vector3(5.35, -1.35, -1.45),
-    ],
-    1.05,
-    180,
-    0xb6e3ef,
-    0xd4e6fa,
-    0
-  ),
-  buildGlassRibbon(
-    [
-      new THREE.Vector3(-2.5, 2.35, -0.85),
-      new THREE.Vector3(-0.25, -1.45, 1.05),
-      new THREE.Vector3(2.1, 1.65, 0.45),
-      new THREE.Vector3(4.3, -1.7, 0.95),
-      new THREE.Vector3(5.9, 1.1, -1.15),
-    ],
-    0.9,
-    180,
-    0xdfd2f7,
-    0xf2dcf5,
-    1
-  ),
-  buildGlassRibbon(
-    [
-      new THREE.Vector3(-3.7, 0.15, 0.15),
-      new THREE.Vector3(-0.95, -2.15, -0.85),
-      new THREE.Vector3(1.75, 2.0, 1.15),
-      new THREE.Vector3(4.0, 0.1, 0.25),
-      new THREE.Vector3(5.65, -2.3, -0.8),
-    ],
-    0.8,
-    180,
-    0xf7d6e4,
-    0xe6daf8,
-    2
-  ),
-];
-
-ribbons.forEach((r) => artGroup.add(r));
-
-// ----------------------------------------------------------------------------
-// Photorealistic Bright-Field Optical Glass & Iridescent Soap Bubbles
-// ----------------------------------------------------------------------------
-const bubbleVertexShader = /* glsl */ `
-  uniform float uTime;
-  uniform float uSeed;
-
-  varying vec3 vViewNormal;
-  varying vec3 vViewDir;
-  varying vec3 vLocalNormal;
-
-  void main() {
-    vLocalNormal = normalize(normal);
-
-    // Subtle living liquid-glass surface tension micro-wave
-    float ripple = sin(normal.x * 3.2 + uTime * 1.1 + uSeed)
-                 * cos(normal.y * 2.9 - uTime * 0.9 + uSeed) * 0.008;
-    vec3 displaced = position + normal * ripple;
-
-    vec4 mvPos = modelViewMatrix * vec4(displaced, 1.0);
-    vViewNormal = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPos.xyz);
-    gl_Position = projectionMatrix * mvPos;
+texLoader.load(
+  './aurora_ribbon.webp?v=20261203e',
+  applyRibbonTexture,
+  undefined,
+  () => {
+    texLoader.load('./aurora_ribbon.png?v=20261203e', applyRibbonTexture);
   }
-`;
-
-const bubbleFragmentShader = /* glsl */ `
-  uniform float uTime;
-  uniform float uSeed;
-  uniform vec3 uTint;
-  uniform vec2 uMouse;
-
-  varying vec3 vViewNormal;
-  varying vec3 vViewDir;
-  varying vec3 vLocalNormal;
-
-  void main() {
-    vec3 N = normalize(vViewNormal);
-    vec3 V = normalize(vViewDir);
-
-    float ndv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndv, 2.6);
-    float grazing = pow(1.0 - ndv, 4.8);
-
-    // 1. Luxury studio aurora iridescence (ice-cyan, orchid-violet, rose-quartz — zero neon artifacts)
-    vec3 cCyan = vec3(0.42, 0.82, 0.96);
-    vec3 cViolet = vec3(0.74, 0.64, 0.96);
-    vec3 cRose = vec3(0.96, 0.64, 0.80);
-
-    float p1 = sin(vLocalNormal.x * 2.4 + vLocalNormal.y * 1.9 + uTime * 0.45 + uSeed) * 0.5 + 0.5;
-    float p2 = cos(vLocalNormal.y * 2.5 - vLocalNormal.x * 1.6 - uTime * 0.38 + uSeed * 0.8) * 0.5 + 0.5;
-    vec3 irid = mix(mix(cCyan, cViolet, p1), cRose, p2 * 0.48);
-
-    // 2. 3D studio hemisphere shading
-    vec3 keyDir = normalize(vec3(-0.55 + uMouse.x * 0.14, 0.68 + uMouse.y * 0.12, 0.48));
-    float hemi = clamp(dot(N, keyDir) * 0.5 + 0.5, 0.0, 1.0);
-
-    vec3 deepGlass = uTint * vec3(0.66, 0.71, 0.78);
-    vec3 litGlass = uTint * 0.92 + vec3(0.08);
-    vec3 col = mix(deepGlass, litGlass, hemi);
-
-    // Blend delicate aurora thin-film iridescence into Fresnel zone
-    col = mix(col, irid, fresnel * 0.56);
-
-    // 3. Optical crystal dark-field rim refraction (distinct 3D glass wall thickness on white bg!)
-    vec3 rimDark = uTint * vec3(0.36, 0.40, 0.47);
-    float meniscus = smoothstep(0.28, 0.015, ndv);
-    col = mix(col, rimDark, meniscus * 0.78);
-
-    // Crisp bright inner refractive ring right inside the dark glass wall
-    float innerRim = smoothstep(0.03, 0.14, ndv) * smoothstep(0.32, 0.14, ndv);
-    col += mix(vec3(0.98, 0.99, 1.0), irid, 0.35) * (innerRim * 0.30);
-
-    // 4. Lower-right internal caustic crescent hugging the curved spherical contour
-    vec2 nXY = N.xy / max(length(N.xy), 1e-4);
-    float dirLR = clamp(dot(nXY, normalize(vec2(0.62 - uMouse.x * 0.10, -0.78 - uMouse.y * 0.10))), 0.0, 1.0);
-    float crescentBand = smoothstep(0.08, 0.32, ndv) * smoothstep(0.66, 0.28, ndv);
-    float crescent = pow(dirLR, 3.4) * crescentBand;
-    col += mix(uTint, vec3(0.99, 0.995, 1.0), 0.70) * (crescent * 0.82);
-
-    // 5. Sleek curved studio softbox window reflection (upper-left shoulder) + secondary glint
-    vec3 R = reflect(-V, N);
-    vec3 sDir1 = normalize(vec3(-0.58 + uMouse.x * 0.15, 0.66 + uMouse.y * 0.15, 0.48));
-    float sDot1 = clamp(dot(R, sDir1), 0.0, 1.0);
-    float softbox1 = pow(sDot1, 26.0) * 0.42 + smoothstep(0.935, 0.978, sDot1) * 0.78 + pow(sDot1, 240.0) * 0.55;
-
-    // Curved studio strip highlight along upper-left rim
-    float dirUL = clamp(dot(nXY, normalize(vec2(-0.64, 0.77))), 0.0, 1.0);
-    float arcBand = smoothstep(0.07, 0.24, ndv) * smoothstep(0.46, 0.22, ndv);
-    float windowArc = pow(dirUL, 4.8) * arcBand * 0.72;
-
-    // Secondary subtle upper-right rim glint
-    float sDot2 = clamp(dot(R, normalize(vec3(0.56, 0.54, 0.63))), 0.0, 1.0);
-    float softbox2 = pow(sDot2, 95.0) * 0.52;
-
-    float totalSpec = clamp(softbox1 + windowArc + softbox2, 0.0, 1.0);
-    col = mix(col, vec3(1.0), totalSpec);
-
-    // 6. Calibrated crystal-glass alpha: clear center (~0.22), crisp 3D rim (~0.86), pure white highlights (0.99)
-    float alpha = 0.22
-                + fresnel * 0.38
-                + grazing * 0.20
-                + meniscus * 0.24
-                + crescent * 0.36
-                + totalSpec * 0.85;
-
-    gl_FragColor = vec4(clamp(col, 0.0, 1.0), clamp(alpha, 0.0, 0.99));
-  }
-`;
-
-const sphereSpecs = [
-  { pos: [-1.35, 1.85, 2.1], r: 0.74, tint: 0xbce1ed, depth: 1.3 },
-  { pos: [2.55, -1.65, 2.25], r: 0.90, tint: 0xedcedc, depth: 1.4 },
-  { pos: [0.58, -0.18, 1.25], r: 0.52, tint: 0xd4caef, depth: 1.05 },
-  { pos: [3.65, 1.68, -0.45], r: 1.04, tint: 0xc2e6df, depth: 0.85 },
-  { pos: [-2.65, -1.48, 0.65], r: 0.58, tint: 0xedd6c8, depth: 0.92 },
-  { pos: [1.35, 2.45, -1.35], r: 0.72, tint: 0xc8daf0, depth: 0.65 },
-  { pos: [-0.22, -2.35, -1.05], r: 0.62, tint: 0xc0e3ee, depth: 0.72 },
-  { pos: [4.55, -0.38, -1.75], r: 0.88, tint: 0xeccfd9, depth: 0.55 },
-];
-
-function createRealisticBubble(spec, idx) {
-  const geo = new THREE.SphereGeometry(spec.r, 96, 96);
-  const mat = new THREE.ShaderMaterial({
-    vertexShader: bubbleVertexShader,
-    fragmentShader: bubbleFragmentShader,
-    uniforms: {
-      uTime: { value: 0 },
-      uSeed: { value: idx * 1.47 + 0.5 },
-      uTint: { value: new THREE.Color(spec.tint) },
-      uMouse: { value: new THREE.Vector2(0, 0) },
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.FrontSide,
-    toneMapped: false,
-  });
-
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(...spec.pos);
-  mesh.userData = {
-    basePos: new THREE.Vector3(...spec.pos),
-    depth: spec.depth,
-    phase: idx * 1.15,
-    worldPos: new THREE.Vector3(),
-  };
-
-  artGroup.add(mesh);
-  return mesh;
-}
-
-const spheres = sphereSpecs.map((spec, idx) => createRealisticBubble(spec, idx));
+);
 
 // ============================================================================
 // 2. MOUSE PARALLAX & LIGHTING RESPONSE
@@ -440,7 +164,7 @@ window.addEventListener('DOMContentLoaded', () => {
         ease: 'power3.out',
       });
 
-      // Scroll-driven 3D Ribbon & Camera choreography across sections
+      // Scroll-driven 3D Ribbon choreography across sections
       gsap
         .timeline({
           scrollTrigger: {
@@ -450,12 +174,13 @@ window.addEventListener('DOMContentLoaded', () => {
             scrub: 1.4,
           },
         })
-        .to(artGroup.position, { x: -1.8, y: 0.4, z: -1.6, duration: 1 })
-        .to(artGroup.rotation, { y: -0.55, x: 0.22, duration: 1 }, '<')
-        .to(artGroup.position, { x: 1.4, y: -0.3, z: -2.4, duration: 1 })
-        .to(artGroup.rotation, { y: 0.45, x: -0.18, duration: 1 }, '<')
-        .to(artGroup.position, { x: 0.0, y: 0.2, z: -0.8, duration: 1 })
-        .to(artGroup.rotation, { y: 0.12, x: 0.08, duration: 1 }, '<');
+        .to(artGroup.position, { x: -0.45, y: 0.22, z: -2.0, duration: 1 })
+        .to(artGroup.rotation, { y: -0.14, x: 0.06, z: -0.04, duration: 1 }, '<')
+        .to(ribbonMat.uniforms.uOpacity, { value: 0.52, duration: 1 }, '<')
+        .to(artGroup.position, { x: 0.75, y: -0.18, z: -2.4, duration: 1 })
+        .to(artGroup.rotation, { y: 0.12, x: -0.05, z: 0.04, duration: 1 }, '<')
+        .to(artGroup.position, { x: 0.1, y: 0.12, z: -1.6, duration: 1 })
+        .to(artGroup.rotation, { y: 0.05, x: 0.03, z: 0.0, duration: 1 }, '<');
 
       // Section reveals
       gsap.utils.toArray('.reveal-section').forEach((el) => {
@@ -523,7 +248,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // ============================================================================
-// 4. ANIMATION LOOP (FLUID RIBBON DEFORMATION + FLOATING SPHERES)
+// 4. ANIMATION LOOP (SUBTLE 3D FLUID FLOAT + CURSOR PERSPECTIVE PARALLAX)
 // ============================================================================
 const clock = new THREE.Clock();
 
@@ -535,71 +260,33 @@ function renderLoop() {
   mouse.y += (mouse.ty - mouse.y) * 0.055;
 
   // Subtle camera parallax
-  camera.position.x = mouse.x * 0.45;
-  camera.position.y = mouse.y * 0.32;
-  camera.lookAt(0.4, 0, 0);
+  camera.position.x = mouse.x * 0.28;
+  camera.position.y = mouse.y * 0.20;
+  camera.lookAt(0.25, 0, 0);
 
-  ribbons.forEach((ribbon) => {
-    ribbon.material.uniforms.uTime.value = t;
-  });
-
-  spheres.forEach((s) => {
-    s.material.uniforms.uTime.value = t;
-    s.material.uniforms.uMouse.value.set(mouse.x, mouse.y);
-  });
+  ribbonMat.uniforms.uTime.value = t;
+  ribbonMat.uniforms.uMouse.value.set(mouse.x, mouse.y);
 
   if (!reducedMotion) {
-    // Fluid vertex deformation on each glass ribbon
-    ribbons.forEach((ribbon, rIdx) => {
-      const posAttr = ribbon.geometry.attributes.position;
-      const base = ribbon.geometry.userData.basePositions;
-      const count = posAttr.count;
+    // Gentle 3D floating & breathing motion without distorting sphere roundness
+    sculptureMesh.position.y = Math.sin(t * 0.72) * 0.14 + mouse.y * 0.14;
+    sculptureMesh.position.x = Math.cos(t * 0.54) * 0.09 + mouse.x * 0.18;
+    sculptureMesh.rotation.y = mouse.x * 0.09 + Math.sin(t * 0.45) * 0.035;
+    sculptureMesh.rotation.x = -mouse.y * 0.07 + Math.cos(t * 0.5) * 0.025;
 
-      for (let i = 0; i < count; i++) {
-        const ix = i * 3;
-        const bx = base[ix];
-        const by = base[ix + 1];
-        const bz = base[ix + 2];
-
-        const wave = Math.sin(bx * 0.65 + t * 0.85 + rIdx * 1.4) * 0.22;
-        const mouseRipple =
-          Math.sin(by * 0.5 + t * 1.1) * 0.16 * (0.4 + Math.abs(mouse.x));
-
-        posAttr.array[ix] = bx + mouseRipple * 0.35;
-        posAttr.array[ix + 1] = by + wave + mouse.y * 0.18;
-        posAttr.array[ix + 2] = bz + Math.cos(bx * 0.5 + t * 0.75 + rIdx) * 0.25;
-      }
-      posAttr.needsUpdate = true;
-      ribbon.geometry.computeVertexNormals();
-    });
-
-    // Floating crystal bubbles with gentle organic breathing
-    spheres.forEach((s) => {
-      const { basePos, depth, phase } = s.userData;
-      s.position.x = basePos.x + Math.sin(t * 0.52 + phase) * 0.20 + mouse.x * 0.38 * depth;
-      s.position.y = basePos.y + Math.cos(t * 0.66 + phase) * 0.25 + mouse.y * 0.32 * depth;
-      s.position.z = basePos.z + Math.sin(t * 0.42 + phase) * 0.22;
-
-      const breatheX = 1.0 + Math.sin(t * 1.15 + phase) * 0.012;
-      const breatheY = 1.0 + Math.cos(t * 1.05 + phase * 1.3) * 0.012;
-      s.scale.set(breatheX, breatheY, 2.0 - 0.5 * (breatheX + breatheY));
-      s.rotation.y = t * 0.14 + phase;
-      s.rotation.z = Math.sin(t * 0.35 + phase) * 0.08;
-    });
+    // Subtle 3D depth relief wave across the ribbon surface
+    const posAttr = sculptureGeo.attributes.position;
+    const base = sculptureGeo.userData.basePositions;
+    const count = posAttr.count;
+    for (let i = 0; i < count; i++) {
+      const ix = i * 3;
+      const bx = base[ix];
+      const by = base[ix + 1];
+      posAttr.array[ix + 2] =
+        Math.sin(bx * 0.55 + t * 0.85) * Math.cos(by * 0.65 + t * 0.65) * 0.14;
+    }
+    posAttr.needsUpdate = true;
   }
-
-  // Sort transparent bubbles back-to-front relative to camera for clean optical layering
-  scene.updateMatrixWorld();
-  const sortedBubbles = spheres
-    .map((s) => {
-      s.getWorldPosition(s.userData.worldPos);
-      return { s, distSq: camera.position.distanceToSquared(s.userData.worldPos) };
-    })
-    .sort((a, b) => b.distSq - a.distSq);
-
-  sortedBubbles.forEach(({ s }, idx) => {
-    s.renderOrder = 10 + idx;
-  });
 
   renderer.render(scene, camera);
   requestAnimationFrame(renderLoop);
@@ -612,6 +299,13 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const pose = getResponsiveHeroOffset();
+  artGroup.scale.setScalar(pose.scale);
+  if (window.scrollY < 40) {
+    artGroup.position.x = pose.x;
+    artGroup.position.y = pose.y;
+  }
 });
 
 

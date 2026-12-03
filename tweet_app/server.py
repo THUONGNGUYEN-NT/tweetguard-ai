@@ -4,7 +4,11 @@ import io
 import csv
 import json
 import time
+import mimetypes
 import joblib
+
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/png", ".png")
 import numpy as np
 import pandas as pd
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
