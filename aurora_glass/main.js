@@ -32,12 +32,12 @@ scene.add(artGroup);
 function getResponsiveHeroOffset() {
   const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
   if (aspect < 1.05) {
-    return { x: 0.0, y: -1.15, scale: 0.68 };
+    return { x: 0.25, y: -1.15, scale: 0.66 };
   }
   if (aspect < 1.42) {
-    return { x: 1.85, y: -0.05, scale: 0.84 };
+    return { x: 2.55, y: -0.05, scale: 0.80 };
   }
-  return { x: 2.55, y: -0.04, scale: 1.0 };
+  return { x: 3.55, y: -0.04, scale: 0.94 };
 }
 
 const initialHeroPose = getResponsiveHeroOffset();
