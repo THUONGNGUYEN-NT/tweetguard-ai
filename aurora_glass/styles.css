@@ -2,9 +2,9 @@
    AURORA GLASS — BRIGHT MINIMALIST 3D STUDIO STYLESHEET
    ========================================================================== */
 :root {
-  --ivory: #FCFBF8;
-  --ivory-warm: #F5F2EB;
-  --ink: #161513;
+  --ivory: #FCFBF9;
+  --ivory-warm: #F6F4EE;
+  --ink: #141311;
   --ink-soft: #57534E;
   --ink-faint: #8C867E;
   --cyan: #22D3EE;
@@ -12,9 +12,9 @@
   --lavender: #C084FC;
   --pink: #F472B6;
   --coral: #FB7185;
-  --glass-bg: rgba(255, 255, 255, 0.54);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --shadow-soft: 0 28px 64px -28px rgba(22, 21, 19, 0.14);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.90);
+  --shadow-soft: 0 28px 64px -28px rgba(20, 19, 17, 0.13);
 }
 
 *, *::before, *::after {
@@ -32,11 +32,14 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
+  color: var(--ink);
   background:
-    radial-gradient(circle at 82% 14%, rgba(34, 211, 238, 0.10) 0%, transparent 42%),
-    radial-gradient(circle at 65% 32%, rgba(192, 132, 252, 0.09) 0%, transparent 44%),
-    radial-gradient(circle at 20% 78%, rgba(251, 113, 133, 0.08) 0%, transparent 45%),
-    linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 45%, #F6F3EC 100%);
+    radial-gradient(circle at 12% 18%, rgba(244, 114, 182, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 82% 16%, rgba(34, 211, 238, 0.11) 0%, transparent 45%),
+    radial-gradient(circle at 64% 34%, rgba(192, 132, 252, 0.08) 0%, transparent 46%),
+    radial-gradient(circle at 86% 78%, rgba(56, 189, 248, 0.09) 0%, transparent 46%),
+    radial-gradient(circle at 22% 82%, rgba(251, 113, 133, 0.07) 0%, transparent 45%),
+    linear-gradient(180deg, #FFFFFF 0%, #FCFBF9 48%, #F7F5F0 100%);
 }
 
 /* Fixed WebGL 3D Canvas Layer */
@@ -80,10 +83,10 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 1.35rem clamp(1.5rem, 5vw, 4.5rem);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: rgba(252, 251, 248, 0.58);
-  border-bottom: 1px solid rgba(22, 21, 19, 0.05);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.76);
+  border-bottom: 1px solid rgba(20, 19, 17, 0.05);
 }
 
 .nav-brand {
@@ -225,7 +228,7 @@ main {
 }
 
 .hero-title .iridescent-text {
-  background: linear-gradient(110deg, #0284C7 0%, #6366F1 55%, #EC4899 100%);
+  background: linear-gradient(108deg, #0284C7 0%, #3B82F6 32%, #A855F7 66%, #EC4899 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -325,6 +328,7 @@ main {
   line-height: 1.18;
   letter-spacing: -0.02em;
   margin: 1rem 0 1.15rem 0;
+  color: var(--ink);
 }
 
 .section-copy {
@@ -380,9 +384,8 @@ main {
   font-size: 2.2rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  background: linear-gradient(120deg, var(--ink), #6366F1);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
 }
 
 .stat-label {

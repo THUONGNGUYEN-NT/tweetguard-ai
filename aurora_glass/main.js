@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ============================================================================
-// 1. THREE.JS REAL-TIME 3D GLASS RIBBONS & SPHERES SCENE
+// 1. THREE.JS REAL-TIME 3D CRYSTAL BUBBLES & SILK GLASS RIBBONS SCENE
 // ============================================================================
 const canvas = document.getElementById('aurora-webgl');
 const renderer = new THREE.WebGLRenderer({
@@ -16,75 +15,219 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.18;
 
 const scene = new THREE.Scene();
 
+// Telephoto studio focal length (31 deg) prevents oval perspective stretching at screen corners
 const camera = new THREE.PerspectiveCamera(
-  42,
+  31,
   window.innerWidth / window.innerHeight,
   0.1,
   100
 );
-camera.position.set(0, 0, 11.5);
+camera.position.set(0, 0, 15.2);
 
-// Studio environment map for realistic glass refraction & iridescent reflections
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environment = envTexture;
+// Procedural Soft Studio Cyclorama & Curved Softbox HDRI (eliminates boxy RoomEnvironment dots & dark gray rims)
+function createStudioEnvironment(glRenderer) {
+  const envCanvas = document.createElement('canvas');
+  envCanvas.width = 1024;
+  envCanvas.height = 512;
+  const ctx = envCanvas.getContext('2d');
 
-// Soft ambient + iridescent cursor-reactive lights
-const ambientLight = new THREE.AmbientLight(0xfffaf5, 1.35);
+  // Airy pearl-ivory cyclorama base (zero dark walls -> clean luminous glass edges)
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 512);
+  skyGrad.addColorStop(0.0, '#ffffff');
+  skyGrad.addColorStop(0.28, '#f6fbff');
+  skyGrad.addColorStop(0.52, '#fdf9fc');
+  skyGrad.addColorStop(0.78, '#f9f6f0');
+  skyGrad.addColorStop(1.0, '#ffffff');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  const paintSoftGlow = (cx, cy, rx, ry, innerColor, outerColor) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(rx, ry);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0.0, innerColor);
+    g.addColorStop(0.45, outerColor);
+    g.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  // Pastel aurora studio color washes for natural thin-film dispersion
+  paintSoftGlow(240, 165, 250, 135, 'rgba(103, 232, 249, 0.55)', 'rgba(56, 189, 248, 0.18)');
+  paintSoftGlow(540, 210, 270, 145, 'rgba(216, 180, 254, 0.50)', 'rgba(192, 132, 252, 0.16)');
+  paintSoftGlow(800, 190, 240, 135, 'rgba(253, 164, 175, 0.52)', 'rgba(244, 114, 182, 0.16)');
+
+  // Smooth curved studio key window & secondary rim softboxes (crisp glossy curved highlights)
+  paintSoftGlow(310, 105, 115, 58, 'rgba(255, 255, 255, 1.0)', 'rgba(255, 255, 255, 0.55)');
+  paintSoftGlow(715, 125, 85, 42, 'rgba(255, 255, 255, 0.96)', 'rgba(240, 249, 255, 0.42)');
+  paintSoftGlow(640, 395, 160, 68, 'rgba(255, 255, 255, 0.92)', 'rgba(254, 242, 242, 0.35)');
+
+  const envTex = new THREE.CanvasTexture(envCanvas);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+
+  const pmremGen = new THREE.PMREMGenerator(glRenderer);
+  pmremGen.compileEquirectangularShader();
+  const target = pmremGen.fromEquirectangular(envTex);
+  envTex.dispose();
+  pmremGen.dispose();
+  return target.texture;
+}
+
+scene.environment = createStudioEnvironment(renderer);
+
+// Studio key, rim, and cursor-reactive iridescent lights
+const ambientLight = new THREE.AmbientLight(0xfffcf8, 1.15);
 scene.add(ambientLight);
 
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-keyLight.position.set(5, 8, 7);
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
+keyLight.position.set(-5.5, 7.5, 8.5);
 scene.add(keyLight);
 
-const cyanLight = new THREE.PointLight(0x22d3ee, 18, 26);
-cyanLight.position.set(4, 3, 5);
+const rimLight = new THREE.DirectionalLight(0xf0f9ff, 1.65);
+rimLight.position.set(6.5, -4.5, 5.5);
+scene.add(rimLight);
+
+const cyanLight = new THREE.PointLight(0x22d3ee, 20, 28);
+cyanLight.position.set(4, 3, 6);
 scene.add(cyanLight);
 
-const lavenderLight = new THREE.PointLight(0xc084fc, 16, 26);
-lavenderLight.position.set(1, -2, 6);
+const lavenderLight = new THREE.PointLight(0xc084fc, 18, 28);
+lavenderLight.position.set(1, -2, 7);
 scene.add(lavenderLight);
 
-const coralLight = new THREE.PointLight(0xfb7185, 16, 26);
-coralLight.position.set(6, -3, 4);
+const coralLight = new THREE.PointLight(0xfb7185, 18, 28);
+coralLight.position.set(6, -3, 5);
 scene.add(coralLight);
 
 // Master group positioned toward center-right in Hero
 const artGroup = new THREE.Group();
-artGroup.position.set(2.1, 0.1, 0);
+artGroup.position.set(2.15, 0.08, 0);
 scene.add(artGroup);
 
-// Helper: create iridescent physical glass material
-function createAuroraGlassMaterial(tintHex, thickness = 1.35, iridescence = 1.0) {
-  return new THREE.MeshPhysicalMaterial({
-    color: tintHex,
-    metalness: 0.0,
-    roughness: 0.045,
-    transmission: 0.93,
-    ior: 1.44,
-    thickness,
-    transparent: true,
-    opacity: 0.96,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
-    iridescence,
-    iridescenceIOR: 1.32,
-    iridescenceThicknessRange: [180, 620],
-    envMapIntensity: 1.35,
-    side: THREE.DoubleSide,
-  });
+// Optical Fresnel + Thin-Film Interference + Specular-Preserving Transparency Shader Hook
+function enhanceOpticalGlassMaterial(mat, opts) {
+  const {
+    key,
+    baseAlpha = 0.04,
+    fresnelPower = 3.1,
+    rimAlpha = 0.54,
+    rimCrisp = 0.42,
+    iridescentBoost = 0.34,
+    specFloor = 0.38,
+    specCeil = 1.45,
+    specAlphaGain = 0.88,
+    phaseOffset = 0.0,
+  } = opts;
+
+  mat.customProgramCacheKey = () => key;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uBaseAlpha = { value: baseAlpha };
+    shader.uniforms.uFresnelPower = { value: fresnelPower };
+    shader.uniforms.uRimAlpha = { value: rimAlpha };
+    shader.uniforms.uRimCrisp = { value: rimCrisp };
+    shader.uniforms.uIridescentBoost = { value: iridescentBoost };
+    shader.uniforms.uSpecFloor = { value: specFloor };
+    shader.uniforms.uSpecCeil = { value: specCeil };
+    shader.uniforms.uSpecAlphaGain = { value: specAlphaGain };
+    shader.uniforms.uPhaseOffset = { value: phaseOffset };
+
+    shader.fragmentShader =
+      `
+      uniform float uBaseAlpha;
+      uniform float uFresnelPower;
+      uniform float uRimAlpha;
+      uniform float uRimCrisp;
+      uniform float uIridescentBoost;
+      uniform float uSpecFloor;
+      uniform float uSpecCeil;
+      uniform float uSpecAlphaGain;
+      uniform float uPhaseOffset;
+      ` +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+        vec3 nView = normalize( normal );
+        vec3 vDir = normalize( vViewPosition );
+        float ndv = clamp( abs( dot( nView, vDir ) ), 0.0, 1.0 );
+        float fresnel = pow( 1.0 - ndv, uFresnelPower );
+        float rimEdge = pow( 1.0 - ndv, 7.2 );
+
+        // Thin-film soap/crystal rainbow interference along spherical contour
+        float iridAngle = ( 1.0 - ndv ) * 5.2 + nView.x * 1.35 + nView.y * 1.15 + uPhaseOffset;
+        vec3 thinFilm = vec3(
+          0.56 + 0.44 * cos( iridAngle + 0.15 ),
+          0.58 + 0.42 * cos( iridAngle + 2.15 ),
+          0.62 + 0.38 * cos( iridAngle + 4.15 )
+        );
+        outgoingLight += thinFilm * fresnel * uIridescentBoost;
+        outgoingLight += vec3( 0.98, 0.99, 1.0 ) * rimEdge * uRimCrisp;
+
+        // Keep center crystal-transparent while preserving bright specular window reflections
+        float specPeak = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+        float specAlpha = smoothstep( uSpecFloor, uSpecCeil, specPeak );
+        diffuseColor.a = clamp(
+          uBaseAlpha + fresnel * uRimAlpha + rimEdge * 0.34 + specAlpha * uSpecAlphaGain,
+          0.02,
+          0.97
+        );
+
+        #include <opaque_fragment>
+        `
+      );
+  };
+  return mat;
 }
 
 // ----------------------------------------------------------------------------
-// Flowing 3D Holographic Glass Ribbons (with live vertex deformation)
+// Flowing 3D Silky Glass Ribbons (Parallel-Transport Frames = Zero Kinks)
 // ----------------------------------------------------------------------------
-function buildGlassRibbon(points, width, segments, tintHex, thickness) {
-  const curve = new THREE.CatmullRomCurve3(points);
-  const frames = curve.computeFrenetFrames(segments, false);
+function computeParallelTransportFrames(curve, segments) {
+  const tangents = [];
+  const normals = [];
+  const binormals = [];
+
+  for (let i = 0; i <= segments; i++) {
+    tangents.push(curve.getTangentAt(i / segments).normalize());
+  }
+
+  const initNormal = new THREE.Vector3(0, 0, 1);
+  if (Math.abs(tangents[0].dot(initNormal)) > 0.9) initNormal.set(0, 1, 0);
+  const firstBinormal = new THREE.Vector3().crossVectors(tangents[0], initNormal).normalize();
+  const firstNormal = new THREE.Vector3().crossVectors(firstBinormal, tangents[0]).normalize();
+  normals.push(firstNormal);
+  binormals.push(firstBinormal);
+
+  const rotAxis = new THREE.Vector3();
+  const quat = new THREE.Quaternion();
+  for (let i = 1; i <= segments; i++) {
+    const prevN = normals[i - 1].clone();
+    rotAxis.crossVectors(tangents[i - 1], tangents[i]);
+    if (rotAxis.lengthSq() > 1e-10) {
+      rotAxis.normalize();
+      const angle = Math.acos(THREE.MathUtils.clamp(tangents[i - 1].dot(tangents[i]), -1, 1));
+      quat.setFromAxisAngle(rotAxis, angle);
+      prevN.applyQuaternion(quat).normalize();
+    }
+    const nextB = new THREE.Vector3().crossVectors(tangents[i], prevN).normalize();
+    normals.push(prevN);
+    binormals.push(nextB);
+  }
+  return { normals, binormals };
+}
+
+function buildGlassRibbon(points, width, segments, tintHex, rIdx) {
+  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.5);
+  const frames = computeParallelTransportFrames(curve, segments);
+  const crossSegs = 8;
   const positions = [];
   const uvs = [];
   const indices = [];
@@ -94,28 +237,39 @@ function buildGlassRibbon(points, width, segments, tintHex, thickness) {
     const p = curve.getPointAt(t);
     const n = frames.normals[i];
     const b = frames.binormals[i];
-    const taper = Math.sin(t * Math.PI); // Smooth tapered ends
-    const halfW = width * (0.35 + 0.65 * taper);
+    const taper = Math.sin(t * Math.PI);
+    const halfW = width * (0.28 + 0.72 * taper);
 
-    const twist = t * Math.PI * 1.45;
-    const dir = new THREE.Vector3()
+    const twist = t * Math.PI * 1.15 + rIdx * 0.45;
+    const widthDir = new THREE.Vector3()
       .addScaledVector(n, Math.cos(twist))
       .addScaledVector(b, Math.sin(twist))
       .normalize();
+    const camberDir = new THREE.Vector3()
+      .addScaledVector(n, -Math.sin(twist))
+      .addScaledVector(b, Math.cos(twist))
+      .normalize();
 
-    const left = p.clone().addScaledVector(dir, -halfW);
-    const right = p.clone().addScaledVector(dir, halfW);
-
-    positions.push(left.x, left.y, left.z);
-    positions.push(right.x, right.y, right.z);
-    uvs.push(0, t, 1, t);
+    for (let j = 0; j <= crossSegs; j++) {
+      const u = j / crossSegs;
+      const across = (u - 0.5) * 2.0 * halfW;
+      const camber = Math.sin(u * Math.PI) * halfW * 0.14;
+      const vx = p.x + widthDir.x * across + camberDir.x * camber;
+      const vy = p.y + widthDir.y * across + camberDir.y * camber;
+      const vz = p.z + widthDir.z * across + camberDir.z * camber;
+      positions.push(vx, vy, vz);
+      uvs.push(u, t);
+    }
 
     if (i < segments) {
-      const a = i * 2;
-      const bIdx = i * 2 + 1;
-      const c = i * 2 + 2;
-      const d = i * 2 + 3;
-      indices.push(a, bIdx, c, bIdx, d, c);
+      const stride = crossSegs + 1;
+      for (let j = 0; j < crossSegs; j++) {
+        const a = i * stride + j;
+        const bIdx = a + 1;
+        const c = (i + 1) * stride + j;
+        const d = c + 1;
+        indices.push(a, bIdx, c, bIdx, d, c);
+      }
     }
   }
 
@@ -124,85 +278,181 @@ function buildGlassRibbon(points, width, segments, tintHex, thickness) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-
-  // Save rest positions for smooth fluid wave deformation
   geo.userData.basePositions = Float32Array.from(positions);
 
-  const mat = createAuroraGlassMaterial(tintHex, thickness, 1.0);
-  return new THREE.Mesh(geo, mat);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: tintHex,
+    metalness: 0.0,
+    roughness: 0.07,
+    transparent: true,
+    depthWrite: false,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    iridescence: 1.0,
+    iridescenceIOR: 1.34,
+    iridescenceThicknessRange: [180, 620],
+    envMapIntensity: 1.45,
+    side: THREE.DoubleSide,
+  });
+
+  enhanceOpticalGlassMaterial(mat, {
+    key: `aurora-ribbon-${rIdx}`,
+    baseAlpha: 0.11,
+    fresnelPower: 2.3,
+    rimAlpha: 0.32,
+    rimCrisp: 0.16,
+    iridescentBoost: 0.22,
+    specFloor: 0.48,
+    specCeil: 1.75,
+    specAlphaGain: 0.45,
+    phaseOffset: rIdx * 1.3,
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 1 + rIdx;
+  return mesh;
 }
 
 const ribbons = [
   buildGlassRibbon(
     [
-      new THREE.Vector3(-3.4, -2.8, -1.2),
-      new THREE.Vector3(-1.2, 1.4, 0.8),
-      new THREE.Vector3(1.5, -0.6, 1.6),
-      new THREE.Vector3(3.8, 2.5, -0.4),
-      new THREE.Vector3(5.6, -1.5, -1.5),
+      new THREE.Vector3(-3.3, -2.5, -1.3),
+      new THREE.Vector3(-1.1, 1.35, 0.65),
+      new THREE.Vector3(1.45, -0.55, 1.35),
+      new THREE.Vector3(3.65, 2.25, -0.45),
+      new THREE.Vector3(5.35, -1.35, -1.45),
     ],
-    1.15,
-    110,
+    1.05,
+    180,
     0xdff9ff,
-    1.5
+    0
   ),
   buildGlassRibbon(
     [
-      new THREE.Vector3(-2.6, 2.6, -0.8),
-      new THREE.Vector3(-0.3, -1.6, 1.2),
-      new THREE.Vector3(2.2, 1.8, 0.5),
-      new THREE.Vector3(4.5, -1.9, 1.1),
-      new THREE.Vector3(6.2, 1.2, -1.2),
+      new THREE.Vector3(-2.5, 2.35, -0.85),
+      new THREE.Vector3(-0.25, -1.45, 1.05),
+      new THREE.Vector3(2.1, 1.65, 0.45),
+      new THREE.Vector3(4.3, -1.7, 0.95),
+      new THREE.Vector3(5.9, 1.1, -1.15),
     ],
-    0.95,
-    110,
+    0.9,
+    180,
     0xf5e8ff,
-    1.3
+    1
   ),
   buildGlassRibbon(
     [
-      new THREE.Vector3(-4.0, 0.2, 0.2),
-      new THREE.Vector3(-1.0, -2.4, -0.9),
-      new THREE.Vector3(1.8, 2.2, 1.4),
-      new THREE.Vector3(4.2, 0.1, 0.3),
-      new THREE.Vector3(6.0, -2.6, -0.8),
+      new THREE.Vector3(-3.7, 0.15, 0.15),
+      new THREE.Vector3(-0.95, -2.15, -0.85),
+      new THREE.Vector3(1.75, 2.0, 1.15),
+      new THREE.Vector3(4.0, 0.1, 0.25),
+      new THREE.Vector3(5.65, -2.3, -0.8),
     ],
-    0.85,
-    110,
+    0.8,
+    180,
     0xffe6ee,
-    1.2
+    2
   ),
 ];
 
 ribbons.forEach((r) => artGroup.add(r));
 
 // ----------------------------------------------------------------------------
-// Floating Transparent Glass Spheres at Varying Depths
+// Dual-Shell Photorealistic 3D Crystal / Soap Bubbles
 // ----------------------------------------------------------------------------
 const sphereSpecs = [
-  { pos: [-1.4, 1.9, 2.3], r: 0.68, tint: 0xe0fbff, depth: 1.3 },
-  { pos: [2.7, -1.7, 2.5], r: 0.86, tint: 0xffeef4, depth: 1.4 },
-  { pos: [0.6, -0.2, 1.2], r: 0.48, tint: 0xf4e8ff, depth: 1.0 },
-  { pos: [3.9, 1.8, -0.6], r: 1.05, tint: 0xe2fff9, depth: 0.8 },
-  { pos: [-2.8, -1.6, 0.6], r: 0.54, tint: 0xfff0e6, depth: 0.9 },
-  { pos: [1.4, 2.6, -1.5], r: 0.72, tint: 0xeef2ff, depth: 0.6 },
-  { pos: [-0.2, -2.5, -1.2], r: 0.62, tint: 0xdff9ff, depth: 0.7 },
-  { pos: [4.8, -0.4, -2.0], r: 0.92, tint: 0xfce7f3, depth: 0.5 },
+  { pos: [-1.35, 1.85, 2.1], r: 0.72, tint: 0xe6fcff, depth: 1.3 },
+  { pos: [2.55, -1.65, 2.25], r: 0.88, tint: 0xfff0f6, depth: 1.4 },
+  { pos: [0.58, -0.18, 1.25], r: 0.50, tint: 0xf5ebff, depth: 1.05 },
+  { pos: [3.65, 1.68, -0.45], r: 1.02, tint: 0xe8fffb, depth: 0.85 },
+  { pos: [-2.65, -1.48, 0.65], r: 0.56, tint: 0xfff3eb, depth: 0.92 },
+  { pos: [1.35, 2.45, -1.35], r: 0.70, tint: 0xeff6ff, depth: 0.65 },
+  { pos: [-0.22, -2.35, -1.05], r: 0.60, tint: 0xe2faff, depth: 0.72 },
+  { pos: [4.55, -0.38, -1.75], r: 0.86, tint: 0xfdf2f8, depth: 0.55 },
 ];
 
-const spheres = sphereSpecs.map((spec, idx) => {
-  const geo = new THREE.SphereGeometry(spec.r, 48, 48);
-  const mat = createAuroraGlassMaterial(spec.tint, spec.r * 2.1, 0.95);
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(...spec.pos);
-  mesh.userData = {
+function createRealisticBubble(spec, idx) {
+  const bubbleGroup = new THREE.Group();
+  bubbleGroup.position.set(...spec.pos);
+
+  const geo = new THREE.SphereGeometry(spec.r, 96, 96);
+
+  // 1. Inner concave back-wall reflection (creates authentic lower-right internal crescent & caustic)
+  const innerMat = new THREE.MeshPhysicalMaterial({
+    color: spec.tint,
+    metalness: 0.0,
+    roughness: 0.042,
+    transparent: true,
+    depthWrite: false,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.03,
+    iridescence: 1.0,
+    iridescenceIOR: 1.33,
+    iridescenceThicknessRange: [220, 700],
+    envMapIntensity: 1.55,
+    side: THREE.BackSide,
+  });
+  enhanceOpticalGlassMaterial(innerMat, {
+    key: `bubble-inner-${idx}`,
+    baseAlpha: 0.015,
+    fresnelPower: 2.6,
+    rimAlpha: 0.18,
+    rimCrisp: 0.08,
+    iridescentBoost: 0.20,
+    specFloor: 0.42,
+    specCeil: 1.75,
+    specAlphaGain: 0.52,
+    phaseOffset: idx * 0.9 + 1.6,
+  });
+  const innerMesh = new THREE.Mesh(geo, innerMat);
+  innerMesh.scale.setScalar(0.992);
+
+  // 2. Outer convex optical crystal shell (razor-sharp softbox reflection + thin-film rainbow rim)
+  const outerMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    metalness: 0.02,
+    roughness: 0.01,
+    transparent: true,
+    depthWrite: false,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.008,
+    iridescence: 1.0,
+    iridescenceIOR: 1.36,
+    iridescenceThicknessRange: [140, 640],
+    envMapIntensity: 2.25,
+    side: THREE.FrontSide,
+  });
+  enhanceOpticalGlassMaterial(outerMat, {
+    key: `bubble-outer-${idx}`,
+    baseAlpha: 0.03,
+    fresnelPower: 3.15,
+    rimAlpha: 0.52,
+    rimCrisp: 0.46,
+    iridescentBoost: 0.36,
+    specFloor: 0.36,
+    specCeil: 1.40,
+    specAlphaGain: 0.92,
+    phaseOffset: idx * 1.15,
+  });
+  const outerMesh = new THREE.Mesh(geo, outerMat);
+
+  bubbleGroup.add(innerMesh);
+  bubbleGroup.add(outerMesh);
+
+  bubbleGroup.userData = {
     basePos: new THREE.Vector3(...spec.pos),
     depth: spec.depth,
     phase: idx * 1.15,
+    innerMesh,
+    outerMesh,
+    worldPos: new THREE.Vector3(),
   };
-  artGroup.add(mesh);
-  return mesh;
-});
+
+  artGroup.add(bubbleGroup);
+  return bubbleGroup;
+}
+
+const spheres = sphereSpecs.map((spec, idx) => createRealisticBubble(spec, idx));
 
 // ============================================================================
 // 2. MOUSE PARALLAX & LIGHTING RESPONSE
@@ -372,14 +622,35 @@ function renderLoop() {
       ribbon.geometry.computeVertexNormals();
     });
 
-    // Floating glass spheres at distinct depths
+    // Floating crystal bubbles with gentle organic breathing
     spheres.forEach((s) => {
       const { basePos, depth, phase } = s.userData;
-      s.position.x = basePos.x + Math.sin(t * 0.55 + phase) * 0.22 + mouse.x * 0.42 * depth;
-      s.position.y = basePos.y + Math.cos(t * 0.7 + phase) * 0.28 + mouse.y * 0.35 * depth;
-      s.position.z = basePos.z + Math.sin(t * 0.45 + phase) * 0.25;
+      s.position.x = basePos.x + Math.sin(t * 0.52 + phase) * 0.20 + mouse.x * 0.38 * depth;
+      s.position.y = basePos.y + Math.cos(t * 0.66 + phase) * 0.25 + mouse.y * 0.32 * depth;
+      s.position.z = basePos.z + Math.sin(t * 0.42 + phase) * 0.22;
+
+      const breatheX = 1.0 + Math.sin(t * 1.15 + phase) * 0.012;
+      const breatheY = 1.0 + Math.cos(t * 1.05 + phase * 1.3) * 0.012;
+      s.scale.set(breatheX, breatheY, 2.0 - 0.5 * (breatheX + breatheY));
+      s.rotation.y = t * 0.14 + phase;
+      s.rotation.z = Math.sin(t * 0.35 + phase) * 0.08;
     });
   }
+
+  // Sort transparent bubbles back-to-front relative to camera for clean optical layering
+  scene.updateMatrixWorld();
+  const sortedBubbles = spheres
+    .map((s) => {
+      s.getWorldPosition(s.userData.worldPos);
+      return { s, distSq: camera.position.distanceToSquared(s.userData.worldPos) };
+    })
+    .sort((a, b) => b.distSq - a.distSq);
+
+  sortedBubbles.forEach(({ s }, idx) => {
+    const baseOrder = 10 + idx * 2;
+    s.userData.innerMesh.renderOrder = baseOrder;
+    s.userData.outerMesh.renderOrder = baseOrder + 1;
+  });
 
   renderer.render(scene, camera);
   requestAnimationFrame(renderLoop);
